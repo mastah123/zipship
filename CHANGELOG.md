@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-06
+
+### Fixed
+- `.gitignore` excluded every folder named `build`, so the `build` source packages were missing from GitHub and the app didn't compile.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
