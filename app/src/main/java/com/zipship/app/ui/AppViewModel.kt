@@ -16,6 +16,7 @@ import com.zipship.app.model.CommitMode
 import com.zipship.app.share.IncomingZip
 import com.zipship.app.share.ShareTargets
 import com.zipship.app.ui.importzip.ImportController
+import com.zipship.app.ui.importzip.ImportStage
 import com.zipship.app.ui.importzip.IncomingController
 import com.zipship.app.storage.FileAccess
 import kotlinx.coroutines.launch
@@ -28,6 +29,7 @@ sealed interface Screen {
     data class Form(val projectId: String?) : Screen
     data class Diff(val projectId: String, val path: String) : Screen
     data class Log(val projectId: String) : Screen
+    data class History(val projectId: String) : Screen
 }
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -64,6 +66,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         application, viewModelScope, { vault.load() }, { library.find(it) }, builds::watch,
     )
     val incoming = IncomingController(application, viewModelScope)
+    val history = HistoryController(
+        viewModelScope, { vault.load() }, { library.find(it) }, builds::watch,
+        { id -> imports.session(id)?.let { it.stage !is ImportStage.Done } == true },
+    )
+    val lock = LockController(store)
+    val backup = BackupController(application, viewModelScope, { library }, { downloadOnMobile }) { merged, mobile ->
+        update(merged)
+        allowMobileDownloads(mobile)
+    }
 
     init {
         ShareTargets.publish(application, library)
@@ -88,16 +99,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Home
     }
 
-    fun importInto(projectId: String, zip: IncomingZip, mode: CommitMode?) {
+    fun importInto(projectId: String, zip: IncomingZip, mode: CommitMode?, dryRun: Boolean = false) {
         val project = library.find(projectId) ?: return
-        if (!imports.start(project, zip, mode ?: project.settings.commitMode)) return
+        if (!imports.start(project, zip, mode ?: project.settings.commitMode, dryRun)) return
         incoming.taken(zip)
         update(library.open(projectId))
         screen = Screen.Home
     }
 
-    fun pickZip(projectId: String, uri: Uri, mode: CommitMode?) {
-        incoming.receive(uri) { importInto(projectId, it, mode) }
+    fun pickZip(projectId: String, uri: Uri, mode: CommitMode?, dryRun: Boolean = false) {
+        incoming.receive(uri) { importInto(projectId, it, mode, dryRun) }
     }
 
     fun removeProject(id: String) {
@@ -127,6 +138,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun show(next: Screen) {
         if (next is Screen.Form) form.start(next.projectId)
+        if (next is Screen.History) history.open(next.projectId)
         screen = next
     }
 
@@ -138,7 +150,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         if (form.busy) return
         screen = when {
-            screen is Screen.Log -> Screen.Home
+            screen is Screen.Log || screen is Screen.History -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {
                 if (screen == Screen.PickProject) incoming.discard()

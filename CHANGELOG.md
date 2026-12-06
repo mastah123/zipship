@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-06
+
+### Added
+- Commit history with build results, and undo through a revert commit.
+- Project auto-detection for shared zips.
+- Pin and reorder project tabs.
+- The last 3 downloaded builds are kept and can be installed again.
+- Optional app lock with fingerprint or screen lock.
+- Export and import of project settings, without the token.
+- Dry run that previews an import without applying it.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

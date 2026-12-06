@@ -1,8 +1,8 @@
-# Testing checklist (0.3.0)
+# Testing checklist (0.4.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.3.0.
+- [ ] The APK installs; Settings shows 0.4.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -46,6 +46,16 @@
 - [ ] On mobile data the download waits; "Download now" and the setting both work.
 - [ ] A repository without a matching workflow shows "no run" after about 3 minutes.
 - [ ] Tab dots match building, passed, failed and uncommitted states.
+
+## History and extras
+- [ ] History lists commits with "Not pushed", passed, failed or "not checked"; "Check build" works.
+- [ ] Undo adds a revert commit, updates the files, pushes and starts a build. It is refused with uncommitted changes.
+- [ ] Sharing a zip highlights the right project; a zip from an unrelated project shows "No clear match".
+- [ ] Pin moves a tab to the front; Move left and right reorder; the order survives a restart.
+- [ ] After two builds, "Earlier builds" offers the previous APK; only 3 builds are kept.
+- [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
+- [ ] Export, then import on a clean install: projects return, the token does not.
+- [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
 
 ## Display
 - [ ] Light and dark mode are readable.

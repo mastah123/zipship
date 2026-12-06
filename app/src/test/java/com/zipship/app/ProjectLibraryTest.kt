@@ -51,4 +51,21 @@ class ProjectLibraryTest {
         val library = three.close("a")
         assertEquals(library, LibraryCodec.decode(LibraryCodec.encode(library)))
     }
+
+    @Test fun pinnedTabsComeFirst() {
+        val pinned = three.togglePin("c")
+        assertEquals(listOf("c", "a", "b"), pinned.openIds)
+        assertEquals(listOf("c", "a", "b"), pinned.togglePin("c").openIds)
+    }
+
+    @Test fun movesTabsWithinTheirGroup() {
+        assertEquals(listOf("b", "a", "c"), three.move("a", 1).openIds)
+        assertEquals(three.openIds, three.move("a", -1).openIds)
+        assertEquals(three.openIds, three.togglePin("a").move("a", 1).openIds)
+    }
+
+    @Test fun keepsPinnedThroughSaving() {
+        val library = three.togglePin("b")
+        assertEquals(library, LibraryCodec.decode(LibraryCodec.encode(library)))
+    }
 }

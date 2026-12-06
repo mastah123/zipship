@@ -31,45 +31,49 @@ fun ReviewView(model: AppViewModel, session: ImportSession, review: ImportStage.
     val plan = review.plan
     var shown by remember(plan) { mutableIntStateOf(PAGE) }
 
+    if (session.dryRun) Text("Dry run. Nothing was changed and nothing will be pushed.")
     Text(plan.summary, style = MaterialTheme.typography.titleSmall)
     if (plan.skipped.isNotEmpty()) {
         Text("Not overwritten (ignored files already on phone): ${plan.skipped.joinToString()}")
     }
-    if (review.warnings.isNotEmpty()) {
-        review.warnings.forEach { Text("⚠ $it", color = MaterialTheme.colorScheme.error) }
-        Row(
-            Modifier.fillMaxWidth().toggleable(session.acknowledged, role = Role.Checkbox) {
-                session.acknowledged = it
-            },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Checkbox(checked = session.acknowledged, onCheckedChange = null)
-            Text("I checked these warnings")
+    review.warnings.forEach { Text("⚠ $it", color = MaterialTheme.colorScheme.error) }
+
+    if (session.dryRun) {
+        TextButton(onClick = { model.imports.dismiss(session.projectId) }) { Text("Close preview") }
+    } else {
+        if (review.warnings.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().toggleable(session.acknowledged, role = Role.Checkbox) {
+                    session.acknowledged = it
+                },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Checkbox(checked = session.acknowledged, onCheckedChange = null)
+                Text("I checked these warnings")
+            }
         }
+        OutlinedTextField(
+            value = session.message,
+            onValueChange = { model.imports.cancelCountdown(session); session.message = it },
+            label = { Text("Commit message") },
+            placeholder = { Text("Describe this update…") },
+            supportingText = { Text("Blank uses the project's default message.") },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        val seconds = session.countdown
+        if (seconds != null) {
+            Text("Pushing automatically in $seconds s")
+            OutlinedButton(onClick = { model.imports.cancelCountdown(session) }) { Text("Cancel auto push") }
+        }
+        Button(
+            onClick = { model.imports.publish(session) },
+            enabled = review.warnings.isEmpty() || session.acknowledged,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Commit & Push") }
+        TextButton(onClick = { model.imports.dismiss(session.projectId) }) { Text("Cancel import") }
     }
-
-    OutlinedTextField(
-        value = session.message,
-        onValueChange = { model.imports.cancelCountdown(session); session.message = it },
-        label = { Text("Commit message") },
-        placeholder = { Text("Describe this update…") },
-        supportingText = { Text("Blank uses the project's default message.") },
-        minLines = 2,
-        modifier = Modifier.fillMaxWidth(),
-    )
-
-    val seconds = session.countdown
-    if (seconds != null) {
-        Text("Pushing automatically in $seconds s")
-        OutlinedButton(onClick = { model.imports.cancelCountdown(session) }) { Text("Cancel auto push") }
-    }
-    Button(
-        onClick = { model.imports.publish(session) },
-        enabled = review.warnings.isEmpty() || session.acknowledged,
-        modifier = Modifier.fillMaxWidth(),
-    ) { Text("Commit & Push") }
-    TextButton(onClick = { model.imports.dismiss(session.projectId) }) { Text("Cancel import") }
 
     plan.changes.take(shown).forEach { change ->
         val mark = when (change.type) {

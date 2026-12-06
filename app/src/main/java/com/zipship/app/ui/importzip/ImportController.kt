@@ -36,10 +36,10 @@ class ImportController(
     fun session(projectId: String): ImportSession? = sessions[projectId]
 
     /** Returns false if this project is still working on another zip. */
-    fun start(target: Project, zip: IncomingZip, mode: CommitMode): Boolean {
+    fun start(target: Project, zip: IncomingZip, mode: CommitMode, dryRun: Boolean = false): Boolean {
         if (sessions[target.id]?.busy == true) return false
         dismiss(target.id)
-        val session = ImportSession(target.id, zip, mode)
+        val session = ImportSession(target.id, zip, mode, dryRun)
         sessions[target.id] = session
         prepare(session, mode)
         return true
@@ -61,6 +61,7 @@ class ImportController(
     fun cancelCountdowns() = sessions.values.forEach(::cancelCountdown)
 
     fun publish(session: ImportSession) {
+        if (session.dryRun) return
         val review = session.stage as? ImportStage.Review ?: return
         if (review.warnings.isNotEmpty() && !session.acknowledged) return
         cancelCountdown(session)
@@ -116,7 +117,7 @@ class ImportController(
         session.message = plan.suggestedMessage.orEmpty()
         session.acknowledged = false
         session.stage = ImportStage.Review(plan, warnings)
-        if (mode == CommitMode.AUTO && warnings.isEmpty()) startCountdown(session)
+        if (mode == CommitMode.AUTO && warnings.isEmpty() && !session.dryRun) startCountdown(session)
     }
 
     private fun startCountdown(session: ImportSession) {

@@ -17,7 +17,12 @@ sealed interface ImportStage {
 }
 
 /** The import in progress for one project. */
-class ImportSession(val projectId: String, val zip: IncomingZip, val mode: CommitMode) {
+class ImportSession(
+    val projectId: String,
+    val zip: IncomingZip,
+    val mode: CommitMode,
+    val dryRun: Boolean = false,
+) {
     var stage by mutableStateOf<ImportStage>(ImportStage.Working("Starting…"))
     var message by mutableStateOf("")
     var acknowledged by mutableStateOf(false)

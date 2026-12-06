@@ -13,6 +13,8 @@ fun SettingsScreen(model: AppViewModel) {
         TokenCard(model)
         NotificationCard(model)
         DownloadCard(model)
+        LockCard(model)
+        BackupCard(model)
         Text("ZipShip ${BuildInfo.versionName()}")
     }
 }

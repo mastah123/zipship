@@ -10,19 +10,36 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.zipship.app.git.ProjectScanner
 import com.zipship.app.model.CommitMode
+import com.zipship.app.model.Project
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
 import com.zipship.app.ui.common.ModeChips
 import com.zipship.app.ui.common.ScreenScaffold
+import com.zipship.app.zip.ProjectMatcher
+import com.zipship.app.zip.ZipInspector
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun PickProjectScreen(model: AppViewModel) {
     val zip = model.incoming.pending
     var override by rememberSaveable { mutableStateOf<CommitMode?>(null) }
+    var dryRun by rememberSaveable { mutableStateOf(false) }
+    val library = model.library
+    val projects = (library.openProjects + library.projects).distinctBy { it.id }
+    val scores by produceState<Map<String, Int>?>(null, zip, projects, model.fileAccess) {
+        value = null
+        if (zip != null && model.fileAccess) {
+            value = withContext(Dispatchers.IO) { ProjectScanner.scores(ZipInspector.quickPaths(zip.file), projects) }
+        }
+    }
+    val suggested = scores?.let { ProjectMatcher.suggest(it) }
 
     ScreenScaffold("Choose project", onBack = model::back) {
         if (model.incoming.loading) {
@@ -35,15 +52,36 @@ fun PickProjectScreen(model: AppViewModel) {
             Text("Commit mode for this import")
             FilterChip(selected = override == null, onClick = { override = null }, label = { Text("Project default") })
             ModeChips(override) { override = it }
+            DryRunToggle(dryRun) { dryRun = it }
             if (!model.fileAccess) Text("Allow All files access in Settings first.")
-            val library = model.library
-            (library.openProjects + library.projects).distinctBy { it.id }.forEach { project ->
+
+            when {
+                scores == null && model.fileAccess -> {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text("Comparing with your projects…")
+                }
+                suggested != null ->
+                    Text("Best match: ${projects.first { it.id == suggested }.name}. Tap it to confirm.")
+                scores != null -> Text("No clear match. Choose the project.")
+            }
+
+            val ordered = projects.sortedWith(
+                compareByDescending<Project> { it.id == suggested }.thenByDescending { it.pinned },
+            )
+            ordered.forEach { project ->
                 val busy = model.imports.session(project.id)?.busy == true
-                Button(
-                    onClick = { model.importInto(project.id, zip, override) },
-                    enabled = model.fileAccess && !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (busy) "${project.name} (busy)" else project.name) }
+                val percent = scores?.get(project.id)?.let { " · $it% match" }.orEmpty()
+                val label = if (busy) "${project.name} (busy)" else project.name + percent
+                val go = { model.importInto(project.id, zip, override, dryRun) }
+                if (project.id == suggested) {
+                    Button(onClick = go, enabled = model.fileAccess && !busy, modifier = Modifier.fillMaxWidth()) {
+                        Text(label)
+                    }
+                } else {
+                    OutlinedButton(onClick = go, enabled = model.fileAccess && !busy, modifier = Modifier.fillMaxWidth()) {
+                        Text(label)
+                    }
+                }
             }
             OutlinedButton(onClick = { model.show(Screen.Form(null)) }) { Text("Add project") }
             if (!model.fileAccess) OutlinedButton(onClick = { model.show(Screen.Settings) }) { Text("Open Settings") }

@@ -1,0 +1,95 @@
+package com.zipship.app.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.zipship.app.git.CommitEntry
+import com.zipship.app.git.ErrorText
+import com.zipship.app.git.HistoryReader
+import com.zipship.app.git.Publisher
+import com.zipship.app.git.Reverter
+import com.zipship.app.git.SyncState
+import com.zipship.app.git.Syncer
+import com.zipship.app.model.Project
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+class HistoryController(
+    private val scope: CoroutineScope,
+    private val token: () -> String?,
+    private val project: (String) -> Project?,
+    private val watch: (Project, String) -> Unit,
+    private val importActive: (String) -> Boolean,
+) {
+    var entries by mutableStateOf<List<CommitEntry>?>(null)
+        private set
+    var busy by mutableStateOf(false)
+        private set
+    var message by mutableStateOf<String?>(null)
+        private set
+
+    fun open(projectId: String) {
+        entries = null
+        message = null
+        val target = project(projectId) ?: return
+        act { entries = read(target) }
+    }
+
+    fun check(target: Project, sha: String) = watch(target, sha)
+
+    fun push(target: Project) = act { pushAndWatch(target) }
+
+    /** Adds a commit that reverses the latest one, then pushes it. History is never rewritten. */
+    fun undo(target: Project) = act {
+        if (importActive(target.id)) {
+            message = "Finish or cancel the current import first."
+            return@act
+        }
+        val folder = File(target.folder)
+        val state = io { Syncer(token()).sync(folder, target.repoUrl, target.branch) }
+        if (state is SyncState.Uncommitted || (state is SyncState.Unpushed && state.diverged)) {
+            message = "Resolve the folder first: it has uncommitted changes, or GitHub has newer commits."
+            return@act
+        }
+        io { Reverter.undoLatest(folder) }
+        pushAndWatch(target)
+    }
+
+    private suspend fun pushAndWatch(target: Project) {
+        try {
+            val sha = io { Publisher(token()).push(File(target.folder), target.repoUrl, target.branch) }
+            watch(target, sha)
+            message = "Pushed ${sha.take(7)}. Watching the build."
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            message = "Saved on this phone but not pushed: ${ErrorText.describe(e, token())}"
+        }
+        entries = read(target)
+    }
+
+    private suspend fun read(target: Project) = io { HistoryReader.read(File(target.folder), target.branch) }
+
+    private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) { block() }
+
+    private fun act(block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        message = null
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message = ErrorText.describe(e, token())
+            } finally {
+                busy = false
+            }
+        }
+    }
+}

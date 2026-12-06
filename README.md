@@ -2,21 +2,21 @@
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.3.0 · **Requires:** Android 11+
+**Version:** 0.4.0 · **Requires:** Android 11+
 
 ## Features
 
-| Available now | Planned |
-|---|---|
-| Guided first-run setup, encrypted GitHub token | 0.4.0: history, undo, auto-detect, pinning, APK history, app lock, backup, dry run |
-| Zip via share (including direct project targets), "Open with" or file picker | |
-| Validated clean extraction with an editable keep list | |
-| Manual review with diffs, or Auto with a 5-second cancel | |
-| Safety stops for mass deletion, possible secrets and workflow changes | |
-| Multiple projects in tabs with status dots, repository picker, cloning | |
-| Build watching in the background with notifications | |
-| Failed step, error lines, full log, "Copy error for Claude", re-run | |
-| Artifact download (Wi-Fi by default) and APK install | |
+- Guided first-run setup and an encrypted GitHub token
+- Several projects as tabs with status dots; pin and reorder them; add from your GitHub list; clone or reuse a folder
+- Zip input from share (including direct project targets), "Open with" or a file picker, with project auto-detection
+- Validated clean extraction with an editable keep list; ignored files are never touched
+- Manual review with diffs, Auto with a 5-second cancel, and a dry run that only previews
+- Safety stops for mass deletion, possible secrets and workflow changes
+- Background build watching with notifications, error review, "Copy error for Claude" and re-run
+- APK download (Wi-Fi by default), install pop-up and the last 3 builds kept
+- Commit history with build results, and undo through a revert commit
+- Optional fingerprint or screen-lock app lock
+- Settings backup and restore (the token is never included)
 
 ## Using it
 1. Share a full-project zip to ZipShip, or choose it from a project tab.
@@ -27,6 +27,10 @@ A personal Android app that takes a full-project zip, commits it to GitHub and f
 - Clean extraction deletes tracked files missing from the zip, except the keep list. Ignored files already on the phone are never deleted or overwritten.
 - Pushes are never forced. Commits use the author `ZipShip <zipship@localhost>`.
 - After a push, ZipShip watches every workflow run for that commit. A downloaded APK shows an install pop-up; Android asks you to confirm.
+- **History** lists recent commits with their build result. **Undo** adds a commit that reverses the latest one and pushes it; nothing is rewritten or forced.
+- **Auto-detect:** when a zip arrives from the share menu, ZipShip compares its files with each project and highlights a clear match. You still confirm.
+- **Dry run** shows what an import would change without applying the zip. It may still bring the clone up to date with GitHub first, like any import.
+- The last 3 downloaded builds are kept. Android refuses to install an older version over a newer one.
 - Secret detection is a heuristic and cannot catch everything.
 
 ## Setup (phone only)
@@ -82,6 +86,7 @@ Create a fine-grained token limited to your repositories with **Contents**, **Wo
 - **All files access:** work with project folders you choose.
 - **Network state:** hold downloads on mobile data.
 - **Notifications, foreground service:** watch builds and report results.
+- **Biometric:** optional app lock.
 - **Install unknown apps:** open the installer for your own build.
 
 ZipShip sets `core.filemode` and `core.symlinks` to `false` in project clones because phone storage supports neither.

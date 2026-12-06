@@ -90,10 +90,13 @@ fun HomeScreen(model: AppViewModel) {
                             onEdit = { model.show(Screen.Form(active.id)) },
                             onClose = { model.update(library.close(active.id)) },
                             onRemove = { model.removeProject(active.id) },
+                            onHistory = { model.show(Screen.History(active.id)) },
+                            onPin = { model.update(library.togglePin(active.id)) },
+                            onMove = { model.update(library.move(active.id, it)) },
                         )
                     }
                 }
-                val closed = library.projects.filterNot { it.id in library.openIds }
+                val closed = library.projects.filterNot { it.id in library.openIds }.sortedByDescending { it.pinned }
                 if (closed.isNotEmpty()) {
                     SectionCard("Saved projects") {
                         closed.forEach { project ->

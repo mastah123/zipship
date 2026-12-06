@@ -21,6 +21,22 @@ object ZipInspector {
         throw ZipRejected("This is not a readable zip file.")
     }
 
+    /** File paths only, as they would appear in the project. Used to guess which project a zip is for. */
+    fun quickPaths(zip: File): Set<String> = runCatching {
+        ZipFile(zip).use { archive ->
+            val names = archive.entries().asSequence()
+                .filterNot { it.isDirectory || isJunk(it.name) }
+                .map { it.name }
+                .toList()
+            if (names.isEmpty()) {
+                emptySet()
+            } else {
+                val wrapper = wrapperFolder(names)
+                names.map { it.removePrefix(wrapper) }.filterNot { it == MESSAGE_FILE }.toSet()
+            }
+        }
+    }.getOrDefault(emptySet())
+
     private fun read(zip: ZipFile, modes: Map<String, Int>): ZipContents {
         val entries = zip.entries().asSequence().toList()
         if (entries.size > MAX_ENTRIES) throw ZipRejected("The zip has too many files.")

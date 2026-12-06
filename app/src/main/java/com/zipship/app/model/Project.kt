@@ -18,4 +18,5 @@ data class Project(
     val branch: String,
     val folder: String,
     val settings: ProjectSettings = ProjectSettings(),
+    val pinned: Boolean = false,
 )

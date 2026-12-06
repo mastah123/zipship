@@ -32,8 +32,9 @@ fun ImportSection(model: AppViewModel, project: Project) {
     var mode by rememberSaveable(project.id, project.settings.commitMode) {
         mutableStateOf(project.settings.commitMode)
     }
+    var dryRun by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) model.pickZip(project.id, uri, mode)
+        if (uri != null) model.pickZip(project.id, uri, mode, dryRun)
     }
 
     SectionCard("Import zip") {
@@ -60,6 +61,7 @@ fun ImportSection(model: AppViewModel, project: Project) {
         }
         if (session?.busy != true) {
             ModeChips(mode) { mode = it }
+            DryRunToggle(dryRun) { dryRun = it }
             if (model.incoming.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             model.incoming.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
