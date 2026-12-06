@@ -18,6 +18,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zipship.app.build.BuildHub
+import com.zipship.app.git.RepoManager
+import com.zipship.app.ui.build.BuildSection
+import com.zipship.app.ui.build.ProjectStatus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,6 +41,16 @@ import com.zipship.app.ui.importzip.ImportSection
 fun HomeScreen(model: AppViewModel) {
     val library = model.library
     val active = library.active
+    val records by BuildHub.records.collectAsStateWithLifecycle()
+    val stages = library.openProjects.map { model.imports.session(it.id)?.stage }
+    val uncommitted by produceState(emptySet<String>(), library.openProjects, stages, model.fileAccess) {
+        value = withContext(Dispatchers.IO) {
+            library.openProjects
+                .filter { runCatching { RepoManager(null).status(File(it.folder)).changedFiles > 0 }.getOrDefault(false) }
+                .map { it.id }
+                .toSet()
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -48,7 +68,11 @@ fun HomeScreen(model: AppViewModel) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (library.openProjects.isNotEmpty()) {
-                ProjectTabs(library.openProjects, library.activeId) { model.update(library.open(it)) }
+                ProjectTabs(
+                    library.openProjects,
+                    library.activeId,
+                    status = { ProjectStatus.of(records[it], it in uncommitted) },
+                ) { model.update(library.open(it)) }
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -62,6 +86,7 @@ fun HomeScreen(model: AppViewModel) {
                             busy = model.imports.session(active.id)?.busy == true,
                             revision = model.imports.session(active.id)?.stage,
                             importSection = { ImportSection(model, active) },
+                            buildSection = { BuildSection(model, active, records[active.id]) },
                             onEdit = { model.show(Screen.Form(active.id)) },
                             onClose = { model.update(library.close(active.id)) },
                             onRemove = { model.removeProject(active.id) },

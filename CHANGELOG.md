@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-06
+
+### Added
+- Background watching of all workflow runs for a pushed commit, with notifications.
+- Failed job and step, error lines, full log view, copy, share, "Copy error for Claude" and re-run.
+- Artifact download and unpacking, APK install pop-up, Wi-Fi-only default with a mobile data setting.
+- Tab status dots for building, passed, failed and uncommitted changes.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

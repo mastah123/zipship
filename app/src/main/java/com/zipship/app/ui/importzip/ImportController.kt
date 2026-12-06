@@ -28,6 +28,7 @@ class ImportController(
     private val scope: CoroutineScope,
     private val token: () -> String?,
     private val project: (String) -> Project?,
+    private val onPushed: (Project, String) -> Unit,
 ) {
     private val sessions = mutableStateMapOf<String, ImportSession>()
     private val countdowns = mutableMapOf<String, Job>()
@@ -140,6 +141,7 @@ class ImportController(
             session.stage = ImportStage.Blocked(SyncState.Unpushed(false), ErrorText.describe(e, token()))
             return
         }
+        onPushed(target, commit)
         if (!session.committed) {
             // Earlier commits are now on GitHub; carry on with the new zip.
             scan(session, target, CommitMode.MANUAL)

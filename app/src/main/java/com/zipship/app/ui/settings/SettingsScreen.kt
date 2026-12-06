@@ -11,6 +11,8 @@ fun SettingsScreen(model: AppViewModel) {
     ScreenScaffold("Settings", onBack = model::back) {
         FileAccessCard(model.fileAccess)
         TokenCard(model)
+        NotificationCard(model)
+        DownloadCard(model)
         Text("ZipShip ${BuildInfo.versionName()}")
     }
 }

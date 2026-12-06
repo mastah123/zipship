@@ -2,18 +2,21 @@
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.2.0 · **Requires:** Android 11+
+**Version:** 0.3.0 · **Requires:** Android 11+
 
 ## Features
 
 | Available now | Planned |
 |---|---|
-| Guided first-run setup, encrypted GitHub token | 0.3.0: build status, error logs, notifications, APK download and install |
-| Multiple projects in tabs, repository picker, cloning | 0.4.0: history, undo, auto-detect, pinning, APK history, app lock, backup, dry run |
+| Guided first-run setup, encrypted GitHub token | 0.4.0: history, undo, auto-detect, pinning, APK history, app lock, backup, dry run |
 | Zip via share (including direct project targets), "Open with" or file picker | |
 | Validated clean extraction with an editable keep list | |
 | Manual review with diffs, or Auto with a 5-second cancel | |
 | Safety stops for mass deletion, possible secrets and workflow changes | |
+| Multiple projects in tabs with status dots, repository picker, cloning | |
+| Build watching in the background with notifications | |
+| Failed step, error lines, full log, "Copy error for Claude", re-run | |
+| Artifact download (Wi-Fi by default) and APK install | |
 
 ## Using it
 1. Share a full-project zip to ZipShip, or choose it from a project tab.
@@ -23,6 +26,7 @@ A personal Android app that takes a full-project zip, commits it to GitHub and f
 - A single wrapper folder is removed. `COMMIT_MESSAGE.txt` at the root becomes the suggested message and is not committed.
 - Clean extraction deletes tracked files missing from the zip, except the keep list. Ignored files already on the phone are never deleted or overwritten.
 - Pushes are never forced. Commits use the author `ZipShip <zipship@localhost>`.
+- After a push, ZipShip watches every workflow run for that commit. A downloaded APK shows an install pop-up; Android asks you to confirm.
 - Secret detection is a heuristic and cannot catch everything.
 
 ## Setup (phone only)
@@ -76,6 +80,9 @@ Create a fine-grained token limited to your repositories with **Contents**, **Wo
 ## Permissions and privacy
 - **Internet:** talk to GitHub.
 - **All files access:** work with project folders you choose.
+- **Network state:** hold downloads on mobile data.
+- **Notifications, foreground service:** watch builds and report results.
+- **Install unknown apps:** open the installer for your own build.
 
 ZipShip sets `core.filemode` and `core.symlinks` to `false` in project clones because phone storage supports neither.
 

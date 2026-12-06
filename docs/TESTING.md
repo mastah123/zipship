@@ -1,9 +1,9 @@
-# Testing checklist (0.2.0)
+# Testing checklist (0.3.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.2.0.
-- [ ] Updating over 0.1.0 keeps projects and the token.
+- [ ] The APK installs; Settings shows 0.3.0.
+- [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
 - [ ] File access shows as allowed after returning from system settings.
@@ -35,6 +35,17 @@
 - [ ] Pushing without network offers Retry push, and retrying works.
 - [ ] A manually edited file in the folder blocks the import until confirmed discard.
 - [ ] The zip is deleted after pushing, or a message says it couldn't be.
+
+## Builds
+- [ ] After a push the build appears and finishes, also with ZipShip in the background.
+- [ ] Notifications arrive and open the right project.
+- [ ] A broken build shows the job, step and error lines; View, Copy, Share and "Copy error for Claude" work.
+- [ ] "Re-run failed jobs" starts a new attempt.
+- [ ] A passed build downloads the APK and shows the pop-up; X closes it and Install stays in the project.
+- [ ] Install works, including the first "allow from this source" step.
+- [ ] On mobile data the download waits; "Download now" and the setting both work.
+- [ ] A repository without a matching workflow shows "no run" after about 3 minutes.
+- [ ] Tab dots match building, passed, failed and uncommitted states.
 
 ## Display
 - [ ] Light and dark mode are readable.

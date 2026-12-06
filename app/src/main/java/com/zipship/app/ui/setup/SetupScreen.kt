@@ -9,14 +9,16 @@ import com.zipship.app.ui.Screen
 import com.zipship.app.ui.common.ScreenScaffold
 import com.zipship.app.ui.common.SectionCard
 import com.zipship.app.ui.settings.FileAccessCard
+import com.zipship.app.ui.settings.NotificationCard
 import com.zipship.app.ui.settings.TokenCard
 
 @Composable
 fun SetupScreen(model: AppViewModel) {
     ScreenScaffold("Set up ZipShip") {
-        Text("Complete these three steps.")
+        Text("Complete these steps. Notifications are optional.")
         FileAccessCard(model.fileAccess)
         TokenCard(model)
+        NotificationCard(model)
         SectionCard("First repository") {
             Text("Add a repository and choose its folder.")
             Button(

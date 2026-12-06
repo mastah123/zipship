@@ -33,6 +33,7 @@ fun ProjectPanel(
     busy: Boolean,
     revision: Any?,
     importSection: @Composable () -> Unit,
+    buildSection: @Composable () -> Unit,
     onEdit: () -> Unit,
     onClose: () -> Unit,
     onRemove: () -> Unit,
@@ -50,6 +51,7 @@ fun ProjectPanel(
         Text("Folder: ${project.folder}")
     }
     importSection()
+    buildSection()
     SectionCard("Local clone") {
         val result = status
         when {

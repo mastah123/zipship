@@ -5,8 +5,10 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.zipship.app.build.BuildHub
 import com.zipship.app.data.AppStore
 import com.zipship.app.data.ProjectLibrary
 import com.zipship.app.data.TokenVault
@@ -25,6 +27,7 @@ sealed interface Screen {
     data object PickProject : Screen
     data class Form(val projectId: String?) : Screen
     data class Diff(val projectId: String, val path: String) : Screen
+    data class Log(val projectId: String) : Screen
 }
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -37,7 +40,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var fileAccess by mutableStateOf(FileAccess.isGranted())
         private set
+    var notifications by mutableStateOf(notificationsAllowed())
+        private set
+    var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
+        private set
 
+    val builds = BuildController(application, viewModelScope) { vault.load() }
     val tokens = TokenController(vault, viewModelScope)
     val form = FormController(
         scope = viewModelScope,
@@ -45,11 +53,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         library = { library },
         onSaved = { project ->
             imports.dismiss(project.id)
+            if (library.find(project.id)?.repoUrl.let { it != null && it != project.repoUrl }) {
+                BuildHub.remove(project.id)
+            }
             update(library.save(project))
             finishSetup()
         },
     )
-    val imports = ImportController(application, viewModelScope, { vault.load() }, { library.find(it) })
+    val imports = ImportController(
+        application, viewModelScope, { vault.load() }, { library.find(it) }, builds::watch,
+    )
     val incoming = IncomingController(application, viewModelScope)
 
     init {
@@ -89,12 +102,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun removeProject(id: String) {
         imports.dismiss(id)
+        BuildHub.remove(id)
         update(library.remove(id))
     }
 
     fun refreshPermissions() {
         fileAccess = FileAccess.isGranted()
+        notifications = notificationsAllowed()
     }
+
+    fun allowMobileDownloads(allowed: Boolean) {
+        store.downloadOnMobile = allowed
+        downloadOnMobile = allowed
+    }
+
+    private fun notificationsAllowed() =
+        NotificationManagerCompat.from(getApplication<Application>()).areNotificationsEnabled()
 
     fun update(next: ProjectLibrary) {
         library = next
@@ -115,6 +138,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         if (form.busy) return
         screen = when {
+            screen is Screen.Log -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {
                 if (screen == Screen.PickProject) incoming.discard()
