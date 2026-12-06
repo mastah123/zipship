@@ -1,0 +1,29 @@
+package com.zipship.app.data
+
+import android.content.Context
+
+class AppStore(context: Context) {
+    private val prefs = context.getSharedPreferences("zipship", Context.MODE_PRIVATE)
+
+    var setupDone: Boolean
+        get() = prefs.getBoolean(KEY_SETUP, false)
+        set(value) = prefs.edit().putBoolean(KEY_SETUP, value).apply()
+
+    fun loadLibrary(): ProjectLibrary {
+        val text = prefs.getString(KEY_LIBRARY, null) ?: return ProjectLibrary()
+        return runCatching { LibraryCodec.decode(text) }.getOrElse {
+            // Keep the unreadable data so it is not silently overwritten.
+            prefs.edit().putString("$KEY_LIBRARY.corrupt", text).apply()
+            ProjectLibrary()
+        }
+    }
+
+    fun saveLibrary(library: ProjectLibrary) {
+        prefs.edit().putString(KEY_LIBRARY, LibraryCodec.encode(library)).apply()
+    }
+
+    private companion object {
+        const val KEY_LIBRARY = "library"
+        const val KEY_SETUP = "setupDone"
+    }
+}
