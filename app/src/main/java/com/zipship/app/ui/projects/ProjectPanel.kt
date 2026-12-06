@@ -30,13 +30,16 @@ import java.io.File
 fun ProjectPanel(
     project: Project,
     fileAccess: Boolean,
+    busy: Boolean,
+    revision: Any?,
+    importSection: @Composable () -> Unit,
     onEdit: () -> Unit,
     onClose: () -> Unit,
     onRemove: () -> Unit,
 ) {
     var refresh by remember { mutableIntStateOf(0) }
     var confirmRemove by remember(project.id) { mutableStateOf(false) }
-    val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh) {
+    val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh, revision) {
         value = null
         value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
     }
@@ -46,6 +49,7 @@ fun ProjectPanel(
         Text("Branch: ${project.branch}")
         Text("Folder: ${project.folder}")
     }
+    importSection()
     SectionCard("Local clone") {
         val result = status
         when {
@@ -63,9 +67,9 @@ fun ProjectPanel(
         OutlinedButton(onClick = { refresh++ }, enabled = fileAccess && result != null) { Text("Refresh") }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = onEdit) { Text("Edit") }
+        TextButton(onClick = onEdit, enabled = !busy) { Text("Edit") }
         TextButton(onClick = onClose) { Text("Close tab") }
-        TextButton(onClick = { confirmRemove = true }) { Text("Remove") }
+        TextButton(onClick = { confirmRemove = true }, enabled = !busy) { Text("Remove") }
     }
 
     if (confirmRemove) {

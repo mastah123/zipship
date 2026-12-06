@@ -5,9 +5,7 @@ import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.ProgressMonitor
 import org.eclipse.jgit.lib.Repository
-import org.eclipse.jgit.transport.CredentialsProvider
 import org.eclipse.jgit.transport.URIish
-import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider
 import java.io.File
 import java.io.IOException
 import java.nio.file.FileVisitResult
@@ -20,8 +18,7 @@ class RepoException(message: String) : Exception(message)
 
 class RepoManager(private val token: String?) {
 
-    private fun credentials(): CredentialsProvider? =
-        token?.let { UsernamePasswordCredentialsProvider("x-access-token", it) }
+    private fun credentials() = GitAccess.credentials(token)
 
     /** Uses an existing clone as is, or clones into an empty folder. */
     fun prepare(url: String, branch: String, folder: File, monitor: ProgressMonitor) {
@@ -32,7 +29,7 @@ class RepoManager(private val token: String?) {
         }
     }
 
-    fun status(folder: File): RepoStatus = open(folder).use { git ->
+    fun status(folder: File): RepoStatus = GitAccess.open(folder).use { git ->
         val repository = git.repository
         val head = repository.resolve(Constants.HEAD)
         val lastCommit = head?.let { repository.parseCommit(it).shortMessage }
@@ -42,7 +39,7 @@ class RepoManager(private val token: String?) {
         RepoStatus(repository.branch ?: "(unknown)", lastCommit, changed.size)
     }
 
-    private fun verify(url: String, branch: String, folder: File) = open(folder).use { git ->
+    private fun verify(url: String, branch: String, folder: File) = GitAccess.open(folder).use { git ->
         val config = git.repository.config
         val origin = config.getString("remote", "origin", "url")
             ?: throw RepoException("This clone has no \"origin\" remote.")
@@ -65,13 +62,6 @@ class RepoManager(private val token: String?) {
         val host = uri.host?.lowercase().orEmpty()
         val path = uri.path.trim('/').removeSuffix(".git")
         return "$host/${if (host == "github.com") path.lowercase() else path}"
-    }
-
-    private fun open(folder: File): Git {
-        if (!File(folder, Constants.DOT_GIT).isDirectory) {
-            throw RepoException("No Git clone found in ${folder.path}")
-        }
-        return Git.open(folder)
     }
 
     private fun cloneInto(url: String, branch: String, folder: File, monitor: ProgressMonitor) {

@@ -10,6 +10,7 @@ import com.zipship.app.git.RepoManager
 import com.zipship.app.github.GitHubApi
 import com.zipship.app.github.GitHubRepo
 import com.zipship.app.model.Project
+import com.zipship.app.model.ProjectSettings
 import com.zipship.app.model.ProjectValidator
 import com.zipship.app.model.RepoUrl
 import com.zipship.app.storage.FileAccess
@@ -29,6 +30,7 @@ class FormController(
     private val onSaved: (Project) -> Unit,
 ) {
     var draft by mutableStateOf(blank())
+    var settings by mutableStateOf(SettingsDraft.from(ProjectSettings()))
     var busy by mutableStateOf(false)
         private set
     var progress by mutableStateOf("")
@@ -45,6 +47,7 @@ class FormController(
 
     fun start(projectId: String?) {
         draft = projectId?.let { library().find(it) } ?: blank()
+        settings = SettingsDraft.from(draft.settings)
         error = null
         progress = ""
         closeRepos()
@@ -92,8 +95,10 @@ class FormController(
             repoUrl = draft.repoUrl.trim(),
             branch = draft.branch.trim(),
         )
+        val parsed = settings.parse()
         error = ProjectValidator.validate(project, library().projects, FileAccess.root)
-        if (error != null) return
+            ?: if (parsed == null) "Deletion limits must be whole numbers (percent 0 to 100)." else null
+        if (error != null || parsed == null) return
         if (!FileAccess.isGranted()) {
             error = "Allow All files access first (Settings)."
             return
@@ -112,7 +117,7 @@ class FormController(
                     RepoManager(current).prepare(url, project.branch, File(project.folder), monitor)
                 }
                 busy = false
-                onSaved(project.copy(repoUrl = url))
+                onSaved(project.copy(repoUrl = url, settings = parsed))
             } catch (e: Exception) {
                 error = ErrorText.describe(e, current)
             } finally {

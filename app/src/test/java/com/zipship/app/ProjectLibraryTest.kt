@@ -2,7 +2,9 @@ package com.zipship.app
 
 import com.zipship.app.data.LibraryCodec
 import com.zipship.app.data.ProjectLibrary
+import com.zipship.app.model.CommitMode
 import com.zipship.app.model.Project
+import com.zipship.app.model.ProjectSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,6 +34,17 @@ class ProjectLibraryTest {
         val left = three.remove("c")
         assertEquals(2, left.projects.size)
         assertEquals(listOf("a", "b"), left.openIds)
+    }
+
+    @Test fun readsLibrarySavedByOlderVersion() {
+        val old = """{"projects":[{"id":"a","name":"A","repoUrl":"u","branch":"master","folder":"/s/a"}],"openIds":["a"]}"""
+        assertEquals(ProjectSettings(), LibraryCodec.decode(old).active?.settings)
+    }
+
+    @Test fun keepsSettings() {
+        val settings = ProjectSettings(CommitMode.AUTO, false, listOf("x/"), "msg", 3, 4)
+        val library = ProjectLibrary().save(project("a").copy(settings = settings))
+        assertEquals(settings, LibraryCodec.decode(LibraryCodec.encode(library)).active?.settings)
     }
 
     @Test fun survivesRoundTrip() {

@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-06
+
+### Added
+- Zip input from the share menu, direct project share targets, "Open with" and a file picker.
+- Zip validation, wrapper folder removal and `COMMIT_MESSAGE.txt` support.
+- Clean extraction with keep list and protection of ignored files.
+- Manual review with change summary and diffs; Auto mode with a 5-second cancel.
+- Pull before import, commit and push without force, retry and confirmed discard.
+- Warnings for mass deletion, possible secrets and workflow changes.
+- Per-project import settings and zip deletion after a successful push.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

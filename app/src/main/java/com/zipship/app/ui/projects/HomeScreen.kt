@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
 import com.zipship.app.ui.common.SectionCard
+import com.zipship.app.ui.importzip.ImportSection
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,9 +59,12 @@ fun HomeScreen(model: AppViewModel) {
                         ProjectPanel(
                             project = active,
                             fileAccess = model.fileAccess,
+                            busy = model.imports.session(active.id)?.busy == true,
+                            revision = model.imports.session(active.id)?.stage,
+                            importSection = { ImportSection(model, active) },
                             onEdit = { model.show(Screen.Form(active.id)) },
                             onClose = { model.update(library.close(active.id)) },
-                            onRemove = { model.update(library.remove(active.id)) },
+                            onRemove = { model.removeProject(active.id) },
                         )
                     }
                 }

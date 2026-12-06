@@ -2,18 +2,28 @@
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.1.0 · **Requires:** Android 11+
+**Version:** 0.2.0 · **Requires:** Android 11+
 
 ## Features
 
 | Available now | Planned |
 |---|---|
-| Guided first-run setup | 0.2.0: zip sharing, safe extraction, review, commit and push |
-| GitHub token encrypted with Android Keystore | 0.3.0: build status, error logs, notifications, APK download and install |
-| Multiple projects in tabs | 0.4.0: history, undo, auto-detect, pinning, APK history, app lock, backup, dry run |
-| Pick from your GitHub repositories | |
-| Clone into an empty folder or reuse a clone | |
-| Local clone status | |
+| Guided first-run setup, encrypted GitHub token | 0.3.0: build status, error logs, notifications, APK download and install |
+| Multiple projects in tabs, repository picker, cloning | 0.4.0: history, undo, auto-detect, pinning, APK history, app lock, backup, dry run |
+| Zip via share (including direct project targets), "Open with" or file picker | |
+| Validated clean extraction with an editable keep list | |
+| Manual review with diffs, or Auto with a 5-second cancel | |
+| Safety stops for mass deletion, possible secrets and workflow changes | |
+
+## Using it
+1. Share a full-project zip to ZipShip, or choose it from a project tab.
+2. ZipShip checks the zip, pulls from GitHub and compares files. The folder is not changed yet.
+3. Review, then **Commit & Push**. The zip is deleted after a successful push when Android allows it.
+
+- A single wrapper folder is removed. `COMMIT_MESSAGE.txt` at the root becomes the suggested message and is not committed.
+- Clean extraction deletes tracked files missing from the zip, except the keep list. Ignored files already on the phone are never deleted or overwritten.
+- Pushes are never forced. Commits use the author `ZipShip <zipship@localhost>`.
+- Secret detection is a heuristic and cannot catch everything.
 
 ## Setup (phone only)
 

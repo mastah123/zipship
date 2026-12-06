@@ -36,6 +36,8 @@ fun ProjectFormScreen(model: AppViewModel, isNew: Boolean) {
         if (!model.fileAccess) Text("Allow All files access in Settings to choose a folder.")
         Text("Pick an existing clone of this repository, or an empty folder to clone into.")
 
+        ProjectSettingsFields(form.settings, !form.busy) { form.settings = it }
+
         form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (form.busy) {
             LinearProgressIndicator(Modifier.fillMaxWidth())

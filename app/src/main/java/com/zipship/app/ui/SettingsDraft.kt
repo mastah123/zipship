@@ -1,0 +1,35 @@
+package com.zipship.app.ui
+
+import com.zipship.app.model.CommitMode
+import com.zipship.app.model.ProjectSettings
+
+/** Project settings as edited text, before validation. */
+data class SettingsDraft(
+    val commitMode: CommitMode,
+    val cleanExtract: Boolean,
+    val keepList: String,
+    val defaultMessage: String,
+    val maxFiles: String,
+    val maxPercent: String,
+) {
+    /** Returns null when a number is invalid. */
+    fun parse(): ProjectSettings? {
+        val files = maxFiles.trim().toIntOrNull()?.takeIf { it >= 0 } ?: return null
+        val percent = maxPercent.trim().toIntOrNull()?.takeIf { it in 0..100 } ?: return null
+        return ProjectSettings(
+            commitMode = commitMode,
+            cleanExtract = cleanExtract,
+            keepList = keepList.lines().map { it.trim() }.filter { it.isNotEmpty() },
+            defaultMessage = defaultMessage.trim().ifEmpty { ProjectSettings().defaultMessage },
+            maxDeletedFiles = files,
+            maxDeletedPercent = percent,
+        )
+    }
+
+    companion object {
+        fun from(s: ProjectSettings) = SettingsDraft(
+            s.commitMode, s.cleanExtract, s.keepList.joinToString("\n"), s.defaultMessage,
+            s.maxDeletedFiles.toString(), s.maxDeletedPercent.toString(),
+        )
+    }
+}
