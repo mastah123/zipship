@@ -1,5 +1,6 @@
 package com.zipship.app.ui
 
+import com.zipship.app.git.GitIdentity
 import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -48,7 +49,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     val builds = BuildController(application, viewModelScope) { vault.load() }
-    val tokens = TokenController(vault, viewModelScope)
+    val tokens = TokenController(vault, viewModelScope, store)
     val form = FormController(
         scope = viewModelScope,
         token = { vault.load() },
@@ -64,11 +65,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     )
     val imports = ImportController(
         application, viewModelScope, { vault.load() }, { library.find(it) }, builds::watch,
+        { store.identity },
     )
     val incoming = IncomingController(application, viewModelScope)
     val history = HistoryController(
-        viewModelScope, { vault.load() }, { library.find(it) }, builds::watch,
+        viewModelScope, { vault.load() }, { library.find(it) }, builds::check,
         { id -> imports.session(id)?.let { it.stage !is ImportStage.Done } == true },
+        { store.identity },
     )
     val lock = LockController(store)
     val backup = BackupController(application, viewModelScope, { library }, { downloadOnMobile }) { merged, mobile ->
@@ -78,6 +81,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         ShareTargets.publish(application, library)
+        if (vault.hasToken() && !store.hasIdentity) checkSavedToken()
     }
 
     fun receive(uri: Uri, projectId: String?) {

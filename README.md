@@ -2,7 +2,7 @@
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.4.1 · **Requires:** Android 11+
+**Version:** 0.5.0 · **Requires:** Android 11+
 
 ## Features
 
@@ -25,11 +25,12 @@ A personal Android app that takes a full-project zip, commits it to GitHub and f
 
 - A single wrapper folder is removed. `COMMIT_MESSAGE.txt` at the root becomes the suggested message and is not committed.
 - Clean extraction deletes tracked files missing from the zip, except the keep list. Ignored files already on the phone are never deleted or overwritten.
-- Pushes are never forced. Commits use the author `ZipShip <zipship@localhost>`.
+- Pushes are never forced. Commits are made as your GitHub username with GitHub's private no-reply email, taken from the token check. Until then they use `ZipShip <zipship@localhost>`.
 - After a push, ZipShip watches every workflow run for that commit. A downloaded APK shows an install pop-up; Android asks you to confirm.
 - **History** lists recent commits with their build result. **Undo** adds a commit that reverses the latest one and pushes it; nothing is rewritten or forced.
 - **Auto-detect:** when a zip arrives from the share menu, ZipShip compares its files with each project and highlights a clear match. You still confirm.
 - **Dry run** shows what an import would change without applying the zip. It may still bring the clone up to date with GitHub first, like any import.
+- Rechecking a commit whose APK is already on the phone shows it without downloading again; **Download again** forces a fresh download.
 - The last 3 downloaded builds are kept. Android refuses to install an older version over a newer one.
 - Secret detection is a heuristic and cannot catch everything.
 

@@ -2,6 +2,16 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-06
+
+### Changed
+- Commits are now made as your GitHub username with its private no-reply email.
+- Rechecking a build whose APK is already on the phone no longer downloads it again; a "Download again" button is available.
+- Loading states use placeholder cards and labeled progress bars throughout.
+
+### Added
+- A note about `COMMIT_MESSAGE.txt` under the Auto option, in the review screen and in project settings.
+
 ## [0.4.1] - 2026-12-06
 
 ### Fixed

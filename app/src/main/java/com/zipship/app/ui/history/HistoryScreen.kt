@@ -1,5 +1,7 @@
 package com.zipship.app.ui.history
 
+import com.zipship.app.ui.common.SkeletonList
+import com.zipship.app.ui.common.LoadingBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,10 +60,11 @@ fun HistoryScreen(model: AppViewModel, projectId: String) {
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (history.busy || entries == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (history.busy) LoadingBar(history.step.ifBlank { "Working…" })
                     history.message?.let { Text(it) }
                 }
             }
+            if (entries == null) item { SkeletonList(4) }
             if (entries != null && entries.isEmpty()) item { Text("No commits yet.") }
             itemsIndexed(entries.orEmpty(), key = { _, entry -> entry.id }) { index, entry ->
                 if (project != null) {

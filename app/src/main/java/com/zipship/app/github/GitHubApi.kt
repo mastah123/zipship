@@ -1,13 +1,14 @@
 package com.zipship.app.github
 
-data class TokenInfo(val login: String, val expires: String?)
+data class TokenInfo(val login: String, val id: Long, val expires: String?)
 
 class GitHubApi(token: String) {
     private val http = GitHubHttp(token)
 
     fun tokenInfo(): TokenInfo {
         val response = http.get("/user")
-        return TokenInfo(GitHubParser.login(response.body), response.tokenExpires)
+        val account = GitHubParser.account(response.body)
+        return TokenInfo(account.login, account.id, response.tokenExpires)
     }
 
     fun repositories(): List<GitHubRepo> {

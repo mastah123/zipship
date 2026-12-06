@@ -10,14 +10,12 @@ import java.util.zip.ZipFile
 
 /** Writes an approved plan into the project folder and commits it. */
 object PlanApplier {
-    const val AUTHOR_NAME = "ZipShip"
-    const val AUTHOR_EMAIL = "zipship@localhost"
-
     fun commit(
         folder: File,
         zip: File,
         plan: ChangePlan,
         message: String,
+        identity: GitIdentity = GitIdentity.DEFAULT,
         onStep: (String) -> Unit = {},
     ): String =
         GitAccess.open(folder).use { git ->
@@ -33,7 +31,7 @@ object PlanApplier {
                 write(folder, zip, plan.writes)
                 onStep("Committing…")
                 updateIndex(git, folder, ObjectId.fromString(plan.treeId))
-                val author = PersonIdent(AUTHOR_NAME, AUTHOR_EMAIL)
+                val author = PersonIdent(identity.name, identity.email)
                 git.commit().setMessage(message).setAuthor(author).setCommitter(author).setSign(false).call().name
             } catch (e: Throwable) {
                 rollBack(git, folder, plan, created)

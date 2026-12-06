@@ -1,5 +1,6 @@
 package com.zipship.app.ui.projects
 
+import com.zipship.app.ui.common.CommitMessageNote
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,7 @@ import com.zipship.app.ui.common.ModeChips
 fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (SettingsDraft) -> Unit) {
     Text("Import settings", style = MaterialTheme.typography.titleMedium)
     ModeChips(settings.commitMode, enabled) { onChange(settings.copy(commitMode = it)) }
+    CommitMessageNote()
     Row(
         Modifier.fillMaxWidth().toggleable(settings.cleanExtract, enabled, Role.Switch) {
             onChange(settings.copy(cleanExtract = it))

@@ -1,5 +1,6 @@
 package com.zipship.app.ui.projects
 
+import com.zipship.app.ui.common.LoadingBar
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,8 +41,7 @@ fun ProjectFormScreen(model: AppViewModel, isNew: Boolean) {
 
         form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (form.busy) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(form.progress)
+            LoadingBar(form.progress.ifBlank { "Working…" })
             OutlinedButton(onClick = form::cancel) { Text("Cancel") }
         } else {
             Button(onClick = form::submit, modifier = Modifier.fillMaxWidth()) { Text("Save project") }

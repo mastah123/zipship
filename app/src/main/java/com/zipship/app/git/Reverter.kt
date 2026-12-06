@@ -13,7 +13,7 @@ object Reverter {
      * Adds a commit that reverses the latest commit, then updates the files to match.
      * History is never rewritten. Returns the new commit id.
      */
-    fun undoLatest(folder: File): String = GitAccess.open(folder).use { git ->
+    fun undoLatest(folder: File, identity: GitIdentity = GitIdentity.DEFAULT): String = GitAccess.open(folder).use { git ->
         val repository = git.repository
         if (!git.status().call().isClean) {
             throw RepoException("The folder has uncommitted changes. Import or discard them first.")
@@ -27,7 +27,7 @@ object Reverter {
                 else -> throw RepoException("Merge commits can't be undone here.")
             }
             val parent = walk.parseCommit(head.getParent(0))
-            val author = PersonIdent(PlanApplier.AUTHOR_NAME, PlanApplier.AUTHOR_EMAIL)
+            val author = PersonIdent(identity.name, identity.email)
             val revert = CommitBuilder().apply {
                 setTreeId(parent.tree.id)
                 setParentId(head)

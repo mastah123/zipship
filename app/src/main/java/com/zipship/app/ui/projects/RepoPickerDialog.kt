@@ -1,5 +1,6 @@
 package com.zipship.app.ui.projects
 
+import com.zipship.app.ui.common.SkeletonList
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,7 +28,7 @@ fun RepoPickerDialog(repos: List<GitHubRepo>?, onPick: (GitHubRepo) -> Unit, onD
         title = { Text("Your repositories") },
         text = {
             if (repos == null) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
+                SkeletonList(5)
             } else {
                 Column {
                     OutlinedTextField(query, { query = it }, label = { Text("Search") }, singleLine = true)

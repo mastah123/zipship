@@ -1,5 +1,7 @@
 package com.zipship.app.ui.importzip
 
+import com.zipship.app.ui.common.CommitMessageNote
+import com.zipship.app.ui.common.LoadingBar
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -42,24 +44,19 @@ fun PickProjectScreen(model: AppViewModel) {
     val suggested = scores?.let { ProjectMatcher.suggest(it) }
 
     ScreenScaffold("Choose project", onBack = model::back) {
-        if (model.incoming.loading) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text("Reading zip…")
-        }
+        if (model.incoming.loading) LoadingBar("Reading zip…")
         model.incoming.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (zip != null) {
             Text(zip.name, style = MaterialTheme.typography.titleMedium)
             Text("Commit mode for this import")
             FilterChip(selected = override == null, onClick = { override = null }, label = { Text("Project default") })
             ModeChips(override) { override = it }
+            if (override == CommitMode.AUTO) CommitMessageNote()
             DryRunToggle(dryRun) { dryRun = it }
             if (!model.fileAccess) Text("Allow All files access in Settings first.")
 
             when {
-                scores == null && model.fileAccess -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text("Comparing with your projects…")
-                }
+                scores == null && model.fileAccess -> LoadingBar("Comparing with your projects…")
                 suggested != null ->
                     Text("Best match: ${projects.first { it.id == suggested }.name}. Tap it to confirm.")
                 scores != null -> Text("No clear match. Choose the project.")

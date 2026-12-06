@@ -1,5 +1,6 @@
 package com.zipship.app.ui
 
+import com.zipship.app.git.GitIdentity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,6 +25,7 @@ class HistoryController(
     private val project: (String) -> Project?,
     private val watch: (Project, String) -> Unit,
     private val importActive: (String) -> Boolean,
+    private val identity: () -> GitIdentity,
 ) {
     var entries by mutableStateOf<List<CommitEntry>?>(null)
         private set
@@ -31,12 +33,17 @@ class HistoryController(
         private set
     var message by mutableStateOf<String?>(null)
         private set
+    var step by mutableStateOf("")
+        private set
 
     fun open(projectId: String) {
         entries = null
         message = null
         val target = project(projectId) ?: return
-        act { entries = read(target) }
+        act {
+            step = "Loading history…"
+            entries = read(target)
+        }
     }
 
     fun check(target: Project, sha: String) = watch(target, sha)
@@ -50,16 +57,19 @@ class HistoryController(
             return@act
         }
         val folder = File(target.folder)
+        step = "Syncing with GitHub…"
         val state = io { Syncer(token()).sync(folder, target.repoUrl, target.branch) }
         if (state is SyncState.Uncommitted || (state is SyncState.Unpushed && state.diverged)) {
             message = "Resolve the folder first: it has uncommitted changes, or GitHub has newer commits."
             return@act
         }
-        io { Reverter.undoLatest(folder) }
+        step = "Undoing…"
+        io { Reverter.undoLatest(folder, identity()) }
         pushAndWatch(target)
     }
 
     private suspend fun pushAndWatch(target: Project) {
+        step = "Pushing…"
         try {
             val sha = io { Publisher(token()).push(File(target.folder), target.repoUrl, target.branch) }
             watch(target, sha)

@@ -27,6 +27,8 @@ class BackupController(
 ) {
     var message by mutableStateOf<String?>(null)
         private set
+    var busy by mutableStateOf(false)
+        private set
 
     fun exportTo(uri: Uri) {
         val text = BackupCodec.encode(library(), downloadOnMobile())
@@ -53,7 +55,8 @@ class BackupController(
     }
 
     private fun launch(fallback: String, block: suspend () -> String) {
-        message = "Working…"
+        busy = true
+        message = null
         scope.launch {
             message = try {
                 block()
@@ -62,6 +65,7 @@ class BackupController(
             } catch (e: Exception) {
                 e.message ?: fallback
             }
+            busy = false
         }
     }
 

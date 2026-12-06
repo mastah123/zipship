@@ -1,5 +1,6 @@
 package com.zipship.app.ui.importzip
 
+import com.zipship.app.git.GitIdentity
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf
 import com.zipship.app.git.ChangePlanner
@@ -29,6 +30,7 @@ class ImportController(
     private val token: () -> String?,
     private val project: (String) -> Project?,
     private val onPushed: (Project, String) -> Unit,
+    private val identity: () -> GitIdentity,
 ) {
     private val sessions = mutableStateMapOf<String, ImportSession>()
     private val countdowns = mutableMapOf<String, Job>()
@@ -67,7 +69,7 @@ class ImportController(
         cancelCountdown(session)
         run(session, "Committing…") { target ->
             val message = session.message.trim().ifEmpty { target.settings.defaultMessage }
-            io { PlanApplier.commit(File(target.folder), session.zip.file, review.plan, message) { step(session, it) } }
+            io { PlanApplier.commit(File(target.folder), session.zip.file, review.plan, message, identity()) { step(session, it) } }
             session.committed = true
             push(session, target)
         }

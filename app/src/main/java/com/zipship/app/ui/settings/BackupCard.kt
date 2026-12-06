@@ -1,5 +1,6 @@
 package com.zipship.app.ui.settings
 
+import com.zipship.app.ui.common.LoadingBar
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ fun BackupCard(model: AppViewModel) {
             Button(onClick = { exporter.launch("zipship-backup.json") }) { Text("Export") }
             OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Import") }
         }
+        if (model.backup.busy) LoadingBar("Working…")
         model.backup.message?.let { Text(it) }
     }
 }

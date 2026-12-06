@@ -1,5 +1,7 @@
 package com.zipship.app.ui
 
+import com.zipship.app.build.BuildReuse
+import com.zipship.app.build.ApkHistory
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf
 import com.zipship.app.build.BuildEvaluator
@@ -30,11 +32,42 @@ class BuildController(
 
     fun isBusy(projectId: String) = busy[projectId] == true
 
+    val infos = mutableStateMapOf<String, String>()
+
+    /** Starts following a commit's build from scratch. */
     fun watch(project: Project, sha: String) {
-        val url = RepoUrl.parse(project.repoUrl) ?: return
+        val record = newRecord(project, sha) ?: return
         messages.remove(project.id)
-        BuildHub.put(BuildRecord(project.id, project.name, url.owner, url.repo, sha, System.currentTimeMillis()))
+        infos.remove(project.id)
+        BuildHub.put(record)
         BuildWatchService.start(context, project.id)
+    }
+
+    /** Looks up a commit's build, without downloading again what is already on the phone. */
+    fun check(project: Project, sha: String) {
+        messages.remove(project.id)
+        infos.remove(project.id)
+        if (BuildReuse.reusable(BuildHub.record(project.id), sha) { File(it).isFile }) {
+            infos[project.id] = "Already checked: the build passed and the APK is on your phone."
+            return
+        }
+        val saved = BuildReuse.savedApks(ApkHistory.list(context.filesDir, project.id), sha)
+        val passed = BuildHub.results.value[project.id]?.get(sha) == "passed"
+        val record = newRecord(project, sha)
+        if (record != null && saved.isNotEmpty() && passed) {
+            BuildHub.put(record.copy(state = BuildState.PASSED, apks = saved, prompted = true))
+            infos[project.id] = "Restored from this phone. Nothing was downloaded."
+            return
+        }
+        watch(project, sha)
+    }
+
+    fun redownload(record: BuildRecord) =
+        restart(record.copy(state = BuildState.WAITING, apks = emptyList(), downloadPending = false, note = null))
+
+    private fun newRecord(project: Project, sha: String): BuildRecord? {
+        val url = RepoUrl.parse(project.repoUrl) ?: return null
+        return BuildRecord(project.id, project.name, url.owner, url.repo, sha, System.currentTimeMillis())
     }
 
     /** Follows whatever commit the clone currently points at. */
@@ -42,7 +75,7 @@ class BuildController(
         val sha = withContext(Dispatchers.IO) {
             GitAccess.open(File(project.folder)).use { it.repository.resolve("HEAD")?.name }
         }
-        if (sha == null) messages[project.id] = "This project has no commits yet." else watch(project, sha)
+        if (sha == null) messages[project.id] = "This project has no commits yet." else check(project, sha)
     }
 
     fun resume(record: BuildRecord) =
@@ -79,6 +112,7 @@ class BuildController(
 
     private fun restart(record: BuildRecord) {
         messages.remove(record.projectId)
+        infos.remove(record.projectId)
         BuildHub.put(record.copy(startedAt = System.currentTimeMillis()))
         BuildWatchService.start(context, record.projectId)
     }

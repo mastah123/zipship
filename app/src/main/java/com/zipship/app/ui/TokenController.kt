@@ -1,5 +1,7 @@
 package com.zipship.app.ui
 
+import com.zipship.app.git.GitIdentity
+import com.zipship.app.data.AppStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,8 +13,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class TokenController(private val vault: TokenVault, private val scope: CoroutineScope) {
+class TokenController(
+    private val vault: TokenVault,
+    private val scope: CoroutineScope,
+    private val appStore: AppStore,
+) {
     var saved by mutableStateOf(vault.hasToken())
+        private set
+    var identity by mutableStateOf(if (appStore.hasIdentity) appStore.identity else null)
         private set
     var busy by mutableStateOf(false)
         private set
@@ -36,6 +44,8 @@ class TokenController(private val vault: TokenVault, private val scope: Coroutin
 
     fun remove() {
         vault.clear()
+        appStore.clearIdentity()
+        identity = null
         saved = false
         message = "Token removed."
     }
@@ -50,6 +60,8 @@ class TokenController(private val vault: TokenVault, private val scope: Coroutin
                 vault.save(token)
                 saved = true
             }
+            appStore.identity = GitIdentity.forAccount(info.login, info.id)
+            identity = appStore.identity
             val expiry = info.expires?.let { "Expires: $it" } ?: "GitHub reported no expiry date."
             message = "Token works for ${info.login}. $expiry"
         } catch (e: Exception) {

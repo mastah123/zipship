@@ -1,5 +1,6 @@
 package com.zipship.app.ui.settings
 
+import com.zipship.app.ui.common.LoadingBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,8 +44,9 @@ fun TokenCard(model: AppViewModel) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth(),
         )
-        if (tokens.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (tokens.busy) LoadingBar("Checking token…")
         tokens.message?.let { Text(it) }
+        tokens.identity?.let { Text("Commits are made as ${it.name} <${it.email}>") }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { tokens.save(input); input = "" }, enabled = !tokens.busy && input.isNotBlank()) {
                 Text("Check and save")

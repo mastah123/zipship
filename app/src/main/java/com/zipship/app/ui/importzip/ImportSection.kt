@@ -1,5 +1,7 @@
 package com.zipship.app.ui.importzip
 
+import com.zipship.app.ui.common.CommitMessageNote
+import com.zipship.app.ui.common.LoadingBar
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,8 +44,7 @@ fun ImportSection(model: AppViewModel, project: Project) {
             Text(session.zip.name, style = MaterialTheme.typography.labelLarge)
             when (val stage = session.stage) {
                 is ImportStage.Working -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(stage.step)
+                    LoadingBar(stage.step)
                     Text("Keep ZipShip open until this finishes.")
                 }
                 is ImportStage.Review -> ReviewView(model, session, stage)
@@ -62,13 +63,16 @@ fun ImportSection(model: AppViewModel, project: Project) {
         if (session?.busy != true) {
             ModeChips(mode) { mode = it }
             DryRunToggle(dryRun) { dryRun = it }
-            if (model.incoming.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (model.incoming.loading) LoadingBar("Reading zip…")
             model.incoming.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
                 onClick = { picker.launch(ZIP_TYPES) },
                 enabled = model.fileAccess && !model.incoming.loading,
             ) { Text(if (session == null) "Choose zip" else "Choose another zip") }
-            if (session == null && mode == CommitMode.AUTO) Text("Auto pushes after a 5-second countdown.")
+            if (mode == CommitMode.AUTO) {
+                Text("Auto pushes after a 5-second countdown.")
+                CommitMessageNote()
+            }
         }
     }
 }

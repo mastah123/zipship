@@ -1,5 +1,6 @@
 package com.zipship.app.ui.build
 
+import com.zipship.app.ui.common.LoadingBar
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +30,7 @@ fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
             Text("Push a zip, or check the clone's latest commit.")
         } else {
             Text("Commit ${record.sha.take(7)} · ${label(record.state)}", style = MaterialTheme.typography.titleSmall)
-            if (record.state.active) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (record.state.active) LoadingBar(label(record.state).replaceFirstChar { it.uppercase() } + "…")
             record.runs.forEach { run ->
                 TextButton(
                     onClick = {
@@ -42,6 +43,9 @@ fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
             if (record.state == BuildState.FAILED) FailureView(model, record, busy)
             ApkList(record.apks)
             ApkHistoryList(project.id, record.apks)
+            if (record.state == BuildState.PASSED && record.apks.isNotEmpty()) {
+                OutlinedButton(onClick = { builds.redownload(record) }) { Text("Download again") }
+            }
             if (record.downloadPending) {
                 Button(onClick = { builds.downloadNow(record) }) { Text("Download now") }
             }
@@ -50,6 +54,7 @@ fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
             }
         }
         builds.messages[project.id]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        builds.infos[project.id]?.let { Text(it) }
         OutlinedButton(
             onClick = { builds.checkLatest(project) },
             enabled = model.fileAccess && !busy && record?.state?.active != true,

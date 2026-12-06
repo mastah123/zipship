@@ -1,8 +1,8 @@
-# Testing checklist (0.4.1)
+# Testing checklist (0.5.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.4.1.
+- [ ] The APK installs; Settings shows 0.5.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -56,6 +56,14 @@
 - [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
 - [ ] Export, then import on a clean install: projects return, the token does not.
 - [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+
+## 0.5.0
+- [ ] After "Check and save" or "Test", Settings shows "Commits are made as <username> <id+username@users.noreply.github.com>".
+- [ ] A new commit on GitHub shows your username as author and committer, and no real email.
+- [ ] Undo also uses your username.
+- [ ] "Check latest commit" on an already downloaded build shows a note and downloads nothing; "Download again" downloads and shows the install pop-up again.
+- [ ] The COMMIT_MESSAGE.txt note appears under Auto (project and share screens), in the review screen and in project settings.
+- [ ] Placeholders appear while History, the repository list, folders, logs and clone status load; progress bars name the current step.
 
 ## Display
 - [ ] Light and dark mode are readable.

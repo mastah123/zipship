@@ -1,5 +1,6 @@
 package com.zipship.app.data
 
+import com.zipship.app.git.GitIdentity
 import android.content.Context
 
 class AppStore(context: Context) {
@@ -16,6 +17,19 @@ class AppStore(context: Context) {
     var lockEnabled: Boolean
         get() = prefs.getBoolean(KEY_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK, value).apply()
+
+    val hasIdentity: Boolean get() = prefs.contains(KEY_AUTHOR_EMAIL)
+
+    /** The account that commits are attributed to; ZipShip until the token has been checked. */
+    var identity: GitIdentity
+        get() {
+            val name = prefs.getString(KEY_AUTHOR_NAME, null)
+            val email = prefs.getString(KEY_AUTHOR_EMAIL, null)
+            return if (name != null && email != null) GitIdentity(name, email) else GitIdentity.DEFAULT
+        }
+        set(value) = prefs.edit().putString(KEY_AUTHOR_NAME, value.name).putString(KEY_AUTHOR_EMAIL, value.email).apply()
+
+    fun clearIdentity() = prefs.edit().remove(KEY_AUTHOR_NAME).remove(KEY_AUTHOR_EMAIL).apply()
 
     fun loadLibrary(): ProjectLibrary {
         val text = prefs.getString(KEY_LIBRARY, null) ?: return ProjectLibrary()
@@ -35,5 +49,7 @@ class AppStore(context: Context) {
         const val KEY_SETUP = "setupDone"
         const val KEY_MOBILE = "downloadOnMobile"
         const val KEY_LOCK = "lockEnabled"
+        const val KEY_AUTHOR_NAME = "authorName"
+        const val KEY_AUTHOR_EMAIL = "authorEmail"
     }
 }

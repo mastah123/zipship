@@ -1,5 +1,6 @@
 package com.zipship.app.ui.projects
 
+import com.zipship.app.ui.common.SkeletonLines
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -61,7 +62,7 @@ fun ProjectPanel(
         val result = status
         when {
             !fileAccess -> Text("Allow All files access in Settings to read this folder.")
-            result == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            result == null -> SkeletonLines(3)
             else -> result.fold(
                 onSuccess = {
                     Text("Current branch: ${it.branch}")

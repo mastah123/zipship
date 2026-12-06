@@ -1,5 +1,9 @@
 package com.zipship.app.ui.projects
 
+import com.zipship.app.ui.common.SkeletonLines
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +33,10 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
     var current by remember { mutableStateOf(File(start).takeIf { start.isNotBlank() && it.isDirectory } ?: root) }
     var newName by remember { mutableStateOf("") }
     var failed by remember { mutableStateOf(false) }
-    val children = remember(current) { Folders.children(current) }
+    val children by produceState<List<File>?>(null, current) {
+        value = null
+        value = withContext(Dispatchers.IO) { Folders.children(current) }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -40,8 +47,9 @@ fun FolderPickerDialog(start: String, onPick: (String) -> Unit, onDismiss: () ->
                 if (current != root) {
                     TextButton(onClick = { current = current.parentFile ?: root }) { Text("↑ Up") }
                 }
+                if (children == null) SkeletonLines(3)
                 LazyColumn(Modifier.heightIn(max = 240.dp)) {
-                    items(children, key = { it.path }) { folder ->
+                    items(children.orEmpty(), key = { it.path }) { folder ->
                         TextButton(onClick = { current = folder }, modifier = Modifier.fillMaxWidth()) {
                             Text("📁 ${folder.name}")
                         }

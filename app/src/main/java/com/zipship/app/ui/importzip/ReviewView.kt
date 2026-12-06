@@ -1,5 +1,6 @@
 package com.zipship.app.ui.importzip
 
+import com.zipship.app.ui.common.CommitMessageNote
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,6 +54,7 @@ fun ReviewView(model: AppViewModel, session: ImportSession, review: ImportStage.
                 Text("I checked these warnings")
             }
         }
+        CommitMessageNote()
         OutlinedTextField(
             value = session.message,
             onValueChange = { model.imports.cancelCountdown(session); session.message = it },

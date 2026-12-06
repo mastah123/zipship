@@ -1,5 +1,6 @@
 package com.zipship.app.ui.build
 
+import com.zipship.app.ui.common.SkeletonLines
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,7 +70,7 @@ fun LogScreen(model: AppViewModel, projectId: String) {
         Column(Modifier.padding(padding).fillMaxSize()) {
             val loaded = lines
             if (loaded == null) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
+                SkeletonLines(8, Modifier.padding(16.dp))
             } else {
                 Row {
                     TextButton(onClick = { FileSharing.copy(context, loaded.joinToString("\n")) }) { Text("Copy") }
