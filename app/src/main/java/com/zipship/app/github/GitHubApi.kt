@@ -11,6 +11,11 @@ class GitHubApi(token: String) {
         return TokenInfo(account.login, account.id, response.tokenExpires)
     }
 
+    /** Throws a GitHubError with the HTTP status when the token cannot see the repository. */
+    fun checkRepository(owner: String, repo: String) {
+        http.get("/repos/$owner/$repo")
+    }
+
     fun repositories(): List<GitHubRepo> {
         val all = mutableListOf<GitHubRepo>()
         for (page in 1..MAX_PAGES) {

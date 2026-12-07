@@ -1,10 +1,23 @@
 package com.zipship.app.git
 
 import org.eclipse.jgit.lib.Constants
+import org.eclipse.jgit.diff.DiffFormatter
+import org.eclipse.jgit.lib.Repository
+import org.eclipse.jgit.revwalk.RevCommit
 import org.eclipse.jgit.revwalk.RevWalk
+import org.eclipse.jgit.util.io.NullOutputStream
 import java.io.File
 
-data class CommitEntry(val id: String, val message: String, val time: Long, val pushed: Boolean) {
+data class CommitEntry(
+    val id: String,
+    val message: String,
+    val time: Long,
+    val pushed: Boolean,
+    val author: String = "",
+    /** Lines added and removed, or -1 when not counted. */
+    val added: Int = -1,
+    val removed: Int = -1,
+) {
     val shortId: String get() = id.take(7)
 }
 
@@ -18,9 +31,39 @@ object HistoryReader {
                 return git.log().setMaxCount(limit).call().map { commit ->
                     val pushed = remote != null &&
                         walk.isMergedInto(walk.parseCommit(commit), walk.parseCommit(remote))
-                    CommitEntry(commit.name, commit.shortMessage, commit.commitTime * 1000L, pushed)
+                    val (added, removed) = lineCounts(repository, walk, commit)
+                    CommitEntry(
+                        commit.name, commit.shortMessage, commit.commitTime * 1000L, pushed,
+                        commit.authorIdent?.name.orEmpty(), added, removed,
+                    )
                 }
             }
         }
     }
+
+    /** Lines added and removed by one commit compared with its first parent; -1 when it is too large to count. */
+    private fun lineCounts(repository: Repository, walk: RevWalk, commit: RevCommit): Pair<Int, Int> = try {
+        DiffFormatter(NullOutputStream.INSTANCE).use { formatter ->
+            formatter.setRepository(repository)
+            val parentTree = commit.parents.firstOrNull()?.let { walk.parseCommit(it.id).tree }
+            val entries = formatter.scan(parentTree, commit.tree)
+            if (entries.size > MAX_FILES) {
+                -1 to -1
+            } else {
+                var added = 0
+                var removed = 0
+                entries.forEach { entry ->
+                    formatter.toFileHeader(entry).toEditList().forEach { edit ->
+                        added += edit.endB - edit.beginB
+                        removed += edit.endA - edit.beginA
+                    }
+                }
+                added to removed
+            }
+        }
+    } catch (e: Exception) {
+        -1 to -1
+    }
+
+    private const val MAX_FILES = 300
 }

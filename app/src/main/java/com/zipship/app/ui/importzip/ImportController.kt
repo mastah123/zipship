@@ -122,6 +122,12 @@ class ImportController(
         if (mode == CommitMode.AUTO && warnings.isEmpty() && !session.dryRun) startCountdown(session)
     }
 
+    /** Switches a zip that is waiting for review to Auto: pushes after the countdown unless there are warnings. */
+    fun autoCommit(session: ImportSession) {
+        val review = session.stage as? ImportStage.Review ?: return
+        if (review.warnings.isEmpty() && !session.dryRun && session.countdown == null) startCountdown(session)
+    }
+
     private fun startCountdown(session: ImportSession) {
         countdowns[session.projectId] = scope.launch {
             for (second in COUNTDOWN downTo 1) {

@@ -1,8 +1,8 @@
-# Testing checklist (0.9.0)
+# Testing checklist (0.10.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.9.0.
+- [ ] The APK installs; Settings shows 0.10.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -56,6 +56,19 @@
 - [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
 - [ ] Export, then import on a clean install: projects return, the token does not.
 - [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+
+## 0.10.0
+- [ ] The project screen shows history on top (scrolls by itself), then Details and Build, the Import row, the repository row and the directory row.
+- [ ] History rows show commit id, author, "N minutes ago" and +/- line counts; tapping the newest row offers Push, Check build and Undo as they apply.
+- [ ] Details and Build open as pop-ups; Details > Open Build tab switches to Build; Edit project closes the pop-up and opens the form.
+- [ ] Import row: three bars when idle; tapping opens the file picker; a spinner while checking, syncing and scanning; a green check when ready.
+- [ ] Tapping the green check opens the review pop-up. Commit & Push and Cancel import stay fixed at the bottom while the message and changes scroll.
+- [ ] The three dots: Manual and Auto switch (Auto while a zip is ready starts the 5-second countdown), Preview only toggles, Choose another zip works.
+- [ ] A diff opened from the review returns to the review pop-up.
+- [ ] Preview only shows the changes and a Close preview button, and changes nothing.
+- [ ] After a push the pop-up closes, a snackbar reports the commit and the history shows the new commit.
+- [ ] The repository row: Copy copies the address; the AUTH chip is green with a working token and red with a rejected one; tapping re-checks.
+- [ ] The directory row's Open button opens the folder in the Files app.
 
 ## 0.9.0
 - [ ] With no token, the setup screen and Settings show the token guide; "Create one" and "Open the token page" open in the browser.

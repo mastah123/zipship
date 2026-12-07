@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-08
+
+### Changed
+- New project screen, styled after GitSync: a scrollable commit history on top, then Details and Build buttons, the Import row, the repository and the folder. The Details, Import, Build and History tabs are gone.
+- History rows show the short commit id, author, relative time ("11 minutes ago") and lines added and removed. Tap a row for Push, Check build or Undo.
+- **Details** and **Build** open as pop-ups from the bottom. The Build button shows the build status icon.
+- **Import** replaces the zip card. Its left icon shows three bars when idle, a spinner while a zip is checked, synced or scanned, and a green check when it is ready to commit. Tapping it opens the review pop-up. The three dots switch Manual and Auto commit, turn Preview only on or off (the old dry run), or choose another zip. Choosing Auto while a zip is ready starts the countdown.
+- The review pop-up keeps Commit & Push and Cancel import fixed at the bottom; only the commit message and the changed files scroll.
+- The repository row has a Copy button and an AUTH chip showing whether the token can reach the repository; tap it to check again.
+- The directory row shows the project folder with an Open button for the Files app.
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

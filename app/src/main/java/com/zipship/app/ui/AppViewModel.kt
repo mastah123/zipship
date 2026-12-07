@@ -33,6 +33,10 @@ sealed interface Screen {
     data object Projects : Screen
 }
 
+enum class SheetKind { DETAILS, BUILD, IMPORT }
+
+data class OpenSheet(val projectId: String, val kind: SheetKind)
+
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val store = AppStore(application)
     private val vault = TokenVault(application)
@@ -40,6 +44,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var library by mutableStateOf(store.loadLibrary())
         private set
     var screen by mutableStateOf<Screen>(if (store.setupDone) Screen.Home else Screen.Setup)
+        private set
+    var openSheet by mutableStateOf<OpenSheet?>(null)
         private set
     var fileAccess by mutableStateOf(FileAccess.isGranted())
         private set
@@ -122,6 +128,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         BuildHub.remove(id)
         update(library.remove(id))
     }
+
+    fun showSheet(projectId: String, kind: SheetKind) {
+        openSheet = OpenSheet(projectId, kind)
+    }
+
+    fun closeSheet() {
+        openSheet = null
+    }
+
+    fun loadToken(): String? = vault.load()
 
     fun refreshPermissions() {
         fileAccess = FileAccess.isGranted()

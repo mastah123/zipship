@@ -79,32 +79,28 @@ fun HomeScreen(model: AppViewModel) {
                     }
                 }
             }
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (active != null) {
-                    key(active.id) {
-                        ProjectPanel(
-                            model = model,
-                            project = active,
-                            status = ProjectStatus.of(records[active.id], active.id in uncommitted),
-                            record = records[active.id],
-                            host = host,
-                        )
-                    }
-                }
-                if (active == null) {
-                    val none = library.projects.isEmpty()
-                    EmptyState(
-                        icon = Icons.Default.Home,
-                        title = if (none) "No projects yet" else "No open projects",
-                        text = if (none) "Add a GitHub repository, then share zips from Claude straight into it."
-                        else "Open a project from the Projects list to work on it here.",
-                        action = if (none) "Add project" else "Go to Projects",
-                        onAction = { model.show(if (none) Screen.Form(null) else Screen.Projects) },
+            if (active != null) {
+                key(active.id) {
+                    ProjectPanel(
+                        model = model,
+                        project = active,
+                        status = ProjectStatus.of(records[active.id], active.id in uncommitted),
+                        record = records[active.id],
+                        host = host,
+                        modifier = Modifier.weight(1f),
                     )
                 }
+            } else {
+                val none = library.projects.isEmpty()
+                EmptyState(
+                    icon = Icons.Default.Home,
+                    title = if (none) "No projects yet" else "No open projects",
+                    text = if (none) "Add a GitHub repository, then share zips from Claude straight into it."
+                    else "Open a project from the Projects list to work on it here.",
+                    action = if (none) "Add project" else "Go to Projects",
+                    onAction = { model.show(if (none) Screen.Form(null) else Screen.Projects) },
+                    modifier = Modifier.padding(16.dp),
+                )
             }
         }
     }

@@ -4,29 +4,43 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zipship.app.build.BuildRecord
 import com.zipship.app.model.Project
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
-import com.zipship.app.ui.history.HistoryTab
+import com.zipship.app.ui.SheetKind
 import com.zipship.app.ui.build.BuildSection
 import com.zipship.app.ui.build.ProjectStatus
 import com.zipship.app.ui.common.ShowSnackbar
-import com.zipship.app.ui.importzip.ImportSection
+import com.zipship.app.ui.history.CommitList
+import com.zipship.app.ui.importzip.ImportStage
 import com.zipship.app.ui.importzip.ZIP_TYPES
 
-/** One project: header, then Details, Import, Build and History tabs. */
+/**
+ * One project: scrollable history on top, then Details and Build buttons, the Import row, the repository
+ * and the folder. Details, Build and the review open as pop-ups.
+ */
 @Composable
 fun ProjectPanel(
     model: AppViewModel,
@@ -34,53 +48,84 @@ fun ProjectPanel(
     status: ProjectStatus?,
     record: BuildRecord?,
     host: SnackbarHostState,
+    modifier: Modifier = Modifier,
 ) {
     val session = model.imports.session(project.id)
-    var tab by rememberSaveable(project.id) { mutableIntStateOf(TAB_IMPORT) }
+    val stage = session?.stage
+    val done = stage is ImportStage.Done
     var mode by rememberSaveable(project.id, project.settings.commitMode) { mutableStateOf(project.settings.commitMode) }
-    var dryRun by rememberSaveable { mutableStateOf(false) }
+    var preview by rememberSaveable { mutableStateOf(false) }
+    val sheet = model.openSheet?.takeIf { it.projectId == project.id }?.kind
+    val sheetHost = remember { SnackbarHostState() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) model.pickZip(project.id, uri, mode, dryRun)
+        if (uri != null) model.pickZip(project.id, uri, mode, preview)
     }
 
-    ShowSnackbar(host, model.builds.messages[project.id] ?: model.builds.infos[project.id]) {
+    // Reload the history when this project opens and again after an import finishes.
+    LaunchedEffect(project.id, done) {
+        model.history.open(project.id)
+        if (done && sheet == SheetKind.IMPORT) model.closeSheet()
+    }
+    LaunchedEffect(sheet, session == null) { if (sheet == SheetKind.IMPORT && session == null) model.closeSheet() }
+
+    ShowSnackbar(if (sheet != null) sheetHost else host, model.builds.messages[project.id] ?: model.builds.infos[project.id]) {
         model.builds.consumeMessages(project.id)
     }
     ShowSnackbar(host, model.incoming.error) { model.incoming.clearError() }
+    ShowSnackbar(host, (stage as? ImportStage.Done)?.message) { model.imports.dismiss(project.id) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TabRow(selectedTabIndex = tab) {
-            TABS.forEachIndexed { index, name ->
-                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(name) })
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CommitList(model, project, host, Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilledTonalButton(
+                onClick = { model.showSheet(project.id, SheetKind.DETAILS) },
+                modifier = Modifier.weight(1f).height(52.dp),
+            ) {
+                Icon(Icons.Default.Info, contentDescription = null)
+                Text("DETAILS", Modifier.padding(start = 8.dp))
+            }
+            FilledTonalButton(
+                onClick = { model.showSheet(project.id, SheetKind.BUILD) },
+                modifier = Modifier.weight(1f).height(52.dp),
+            ) {
+                Icon(status?.icon ?: Icons.Default.Build, contentDescription = status?.description, tint = status?.color ?: androidx.compose.ui.graphics.Color.Unspecified)
+                Text("BUILD", Modifier.padding(start = 8.dp))
             }
         }
-        when (tab) {
-            TAB_DETAILS -> DetailsSection(
+        ImportRow(
+            session = session,
+            reading = model.incoming.loading,
+            mode = mode,
+            preview = preview,
+            enabled = model.fileAccess,
+            onTap = { if (session == null) picker.launch(ZIP_TYPES) else model.showSheet(project.id, SheetKind.IMPORT) },
+            onMode = {
+                mode = it
+                if (it == com.zipship.app.model.CommitMode.AUTO && session != null) model.imports.autoCommit(session)
+            },
+            onPreview = { preview = it },
+            onChooseZip = { picker.launch(ZIP_TYPES) },
+        )
+        RepoRow(model, project)
+        DirectoryRow(project)
+    }
+
+    when (sheet) {
+        SheetKind.DETAILS -> ProjectSheet("Details", sheetHost, model::closeSheet) {
+            DetailsSection(
                 project = project,
                 fileAccess = model.fileAccess,
                 record = record,
                 canEdit = session?.busy != true,
-                onEdit = { model.show(Screen.Form(project.id)) },
-                onOpenBuild = { tab = TAB_BUILD },
+                onEdit = { model.closeSheet(); model.show(Screen.Form(project.id)) },
+                onOpenBuild = { model.showSheet(project.id, SheetKind.BUILD) },
                 captureVersion = model.builds::captureVersion,
             )
-            TAB_IMPORT -> {
-                ProjectHeader(
-                    project = project,
-                    status = status,
-                    canImport = model.fileAccess && !model.incoming.loading && session?.busy != true,
-                    fileAccess = model.fileAccess,
-                    onImport = { picker.launch(ZIP_TYPES) },
-                )
-                ImportSection(model, project, host, mode, { mode = it }, dryRun, { dryRun = it })
-            }
-            TAB_BUILD -> BuildSection(model, project, record)
-            else -> HistoryTab(model, project, host)
         }
+        SheetKind.BUILD -> ProjectSheet("Build", sheetHost, model::closeSheet) { BuildSection(model, project, record) }
+        SheetKind.IMPORT -> ProjectSheet(session?.zip?.name ?: "Import", sheetHost, model::closeSheet, scrollable = false) {
+            ImportSheetContent(model, project, session)
+        }
+        null -> Unit
     }
 }
-
-private val TABS = listOf("Details", "Import", "Build", "History")
-private const val TAB_DETAILS = 0
-private const val TAB_IMPORT = 1
-private const val TAB_BUILD = 2
