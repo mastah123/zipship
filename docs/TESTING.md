@@ -1,8 +1,8 @@
-# Testing checklist (0.7.0)
+# Testing checklist (0.8.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.7.0.
+- [ ] The APK installs; Settings shows 0.8.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -56,6 +56,17 @@
 - [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
 - [ ] Export, then import on a clean install: projects return, the token does not.
 - [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+
+## 0.8.0
+- [ ] After installing a build, returning to ZipShip asks "Delete the downloaded APK?"; Delete removes it, Keep leaves it.
+- [ ] If the app is already installed at that version, the "Ready to install" pop-up is replaced by the delete question.
+- [ ] In the "Ready to install" pop-up, Delete APK asks first and then removes the APK.
+- [ ] Build tab: "Already installed" and Delete APK appear for an installed build; Download again brings the APK back.
+- [ ] Clear downloads asks first, removes this project's APKs (including older builds) and keeps build results and History.
+- [ ] Clear downloads with nothing downloaded shows "No downloads to clear."
+- [ ] The name, chips and Import zip button show only on the Import tab; Details, Build and History start under the tab row.
+- [ ] A zip with COMMIT_MESSAGE.txt in Manual mode shows "Commit message detected" and asks to commit and push; Review first keeps the message prefilled.
+- [ ] No question is asked when there are warnings, in Auto mode, or in a dry run.
 
 ## 0.7.0
 - [ ] The bottom bar shows Projects, Active and Settings; Back returns to Active.

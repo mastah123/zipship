@@ -1,5 +1,6 @@
 package com.zipship.app.ui
 
+import com.zipship.app.build.ApkCleaner
 import com.zipship.app.build.BuildReuse
 import com.zipship.app.build.ApkHistory
 import android.content.Context
@@ -115,10 +116,26 @@ class BuildController(
             .forEach { BuildWatchService.start(context, it.projectId) }
     }
 
+    /** Deletes only the APK files of this build. The build result stays. */
+    fun deleteApk(record: BuildRecord) = act(record.projectId) {
+        val result = withContext(Dispatchers.IO) { ApkCleaner.deleteFiles(record.apks) }
+        BuildHub.change(record.projectId) { it.copy(apks = emptyList(), deleteAsked = true) }
+        infos[record.projectId] = ApkCleaner.describe(result)
+    }
+
+    /** Deletes every downloaded APK of the project, including earlier builds. */
+    fun clearDownloads(projectId: String) = act(projectId) {
+        val result = withContext(Dispatchers.IO) { ApkCleaner.clearProject(context.filesDir, projectId) }
+        BuildHub.change(projectId) { it.copy(apks = emptyList(), deleteAsked = true) }
+        infos[projectId] = if (result.files == 0) "No downloads to clear." else ApkCleaner.describe(result)
+    }
+
+    fun keepApk(projectId: String) = BuildHub.change(projectId) { it.copy(deleteAsked = true) }
+
     private fun restart(record: BuildRecord) {
         messages.remove(record.projectId)
         infos.remove(record.projectId)
-        BuildHub.put(record.copy(startedAt = System.currentTimeMillis()))
+        BuildHub.put(record.copy(startedAt = System.currentTimeMillis(), deleteAsked = false))
         BuildWatchService.start(context, record.projectId)
     }
 

@@ -12,6 +12,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.zipship.app.ui.common.InfoChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,6 +37,11 @@ private const val PAGE = 100
 fun ReviewView(model: AppViewModel, session: ImportSession, review: ImportStage.Review) {
     val plan = review.plan
     var shown by remember(plan) { mutableIntStateOf(PAGE) }
+    val detected = plan.suggestedMessage?.takeIf { it.isNotBlank() }
+    // Manual review only: with Auto the countdown is already running. Warnings must still be checked by hand.
+    var askCommit by rememberSaveable(session.projectId, plan.treeId) {
+        mutableStateOf(detected != null && !session.dryRun && review.warnings.isEmpty() && session.countdown == null)
+    }
 
     if (session.dryRun) Text("Dry run. Nothing was changed and nothing will be pushed.")
     Text(plan.summary, style = MaterialTheme.typography.titleSmall)
@@ -54,6 +65,7 @@ fun ReviewView(model: AppViewModel, session: ImportSession, review: ImportStage.
                 Text("I checked these warnings")
             }
         }
+        if (detected != null) InfoChip("Commit message detected", Icons.Default.Check)
         CommitMessageNote()
         OutlinedTextField(
             value = session.message,
@@ -95,5 +107,17 @@ fun ReviewView(model: AppViewModel, session: ImportSession, review: ImportStage.
     }
     if (plan.changes.size > shown) {
         OutlinedButton(onClick = { shown += PAGE }) { Text("Show more (${plan.changes.size - shown})") }
+    }
+
+    if (askCommit && detected != null) {
+        AlertDialog(
+            onDismissRequest = { askCommit = false },
+            title = { Text("Commit message detected") },
+            text = { Text("COMMIT_MESSAGE.txt says:\n\n\"$detected\"\n\nCommit and push now with this message?") },
+            confirmButton = {
+                TextButton(onClick = { askCommit = false; model.imports.publish(session) }) { Text("Commit & push") }
+            },
+            dismissButton = { TextButton(onClick = { askCommit = false }) { Text("Review first") } },
+        )
     }
 }

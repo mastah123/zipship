@@ -49,13 +49,6 @@ fun ProjectPanel(
     ShowSnackbar(host, model.incoming.error) { model.incoming.clearError() }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ProjectHeader(
-            project = project,
-            status = status,
-            canImport = model.fileAccess && !model.incoming.loading && session?.busy != true,
-            fileAccess = model.fileAccess,
-            onImport = { tab = TAB_IMPORT; picker.launch(ZIP_TYPES) },
-        )
         TabRow(selectedTabIndex = tab) {
             TABS.forEachIndexed { index, name ->
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(name) })
@@ -70,7 +63,16 @@ fun ProjectPanel(
                 onEdit = { model.show(Screen.Form(project.id)) },
                 onOpenBuild = { tab = TAB_BUILD },
             )
-            TAB_IMPORT -> ImportSection(model, project, host, mode, { mode = it }, dryRun, { dryRun = it })
+            TAB_IMPORT -> {
+                ProjectHeader(
+                    project = project,
+                    status = status,
+                    canImport = model.fileAccess && !model.incoming.loading && session?.busy != true,
+                    fileAccess = model.fileAccess,
+                    onImport = { picker.launch(ZIP_TYPES) },
+                )
+                ImportSection(model, project, host, mode, { mode = it }, dryRun, { dryRun = it })
+            }
             TAB_BUILD -> BuildSection(model, project, record)
             else -> HistoryTab(model, project, host)
         }

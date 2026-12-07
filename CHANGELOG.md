@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-07
+
+### Added
+- After an app from a downloaded APK is installed, ZipShip asks whether to delete the APK. The "Ready to install" pop-up also has a Delete APK button. If the app is already installed, the Build tab shows "Already installed" and a Delete APK button.
+- "Clear downloads" in the Build tab deletes the project's downloaded APKs, including saved earlier builds. Build results and commit history are kept.
+- When the zip contains COMMIT_MESSAGE.txt, the review shows "Commit message detected" and asks whether to commit and push now with it.
+
+### Changed
+- The project header card (name, repo and branch chips, Import zip button) now lives inside the Import tab.
+- "Download again" is available for every passed build, also after the APK was deleted.
+- New permission: QUERY_ALL_PACKAGES, used only to check whether the app in a downloaded APK is installed.
+
 ## [0.7.0] - 2026-12-07
 
 ### Changed

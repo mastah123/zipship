@@ -36,6 +36,7 @@ data class BuildRecord(
     val requiredAttempts: Map<String, Int> = emptyMap(),
     val note: String? = null,
     val prompted: Boolean = false,
+    val deleteAsked: Boolean = false,
 ) {
     fun sameWatch(other: BuildRecord) = sha == other.sha && startedAt == other.startedAt
 }

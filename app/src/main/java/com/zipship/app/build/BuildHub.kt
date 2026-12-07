@@ -50,6 +50,12 @@ object BuildHub {
         record(projectId)?.let { put(it.copy(prompted = true)) }
     }
 
+    /** Changes a record the user acts on directly (not a watch update). */
+    @Synchronized
+    fun change(projectId: String, edit: (BuildRecord) -> BuildRecord) {
+        record(projectId)?.let { put(edit(it)) }
+    }
+
     @Synchronized
     fun remove(projectId: String) {
         save(state.value - projectId)

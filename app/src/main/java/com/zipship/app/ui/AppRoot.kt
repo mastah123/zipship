@@ -45,5 +45,5 @@ private fun AppContent(model: AppViewModel) {
         is Screen.Log -> LogScreen(model, screen.projectId)
         Screen.Projects -> ProjectsScreen(model)
     }
-    InstallPrompt()
+    InstallPrompt(model)
 }
