@@ -1,8 +1,8 @@
-# Testing checklist (0.8.0)
+# Testing checklist (0.9.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.8.0.
+- [ ] The APK installs; Settings shows 0.9.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -56,6 +56,18 @@
 - [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
 - [ ] Export, then import on a clean install: projects return, the token does not.
 - [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+
+## 0.9.0
+- [ ] With no token, the setup screen and Settings show the token guide; "Create one" and "Open the token page" open in the browser.
+- [ ] "Copy permission list" copies Contents, Workflows, Actions and Metadata.
+- [ ] After saving a token, the guide collapses to "How to get a token" and the card shows "Expires in N days".
+- [ ] A token expiring within 7 days (or expired) shows a warning card on Projects with a working "Open Settings" button.
+- [ ] Settings has one Permissions section with All files access, Install apps and Notifications; Allow and Manage open the right system pages and the state updates when you return.
+- [ ] Details > Latest build shows the version and code, the commit and time, and "Up to date" or "Update available" against the installed app.
+- [ ] The version is still shown after the APK is deleted.
+- [ ] Active has no + in the top bar; the project header shows one repo and branch chip.
+- [ ] Sections look flat (title and divider) on every screen; icons appear on Refresh, Edit, Delete and Download buttons.
+- [ ] This release's zip contains COMMIT_MESSAGE.txt: importing it shows "Commit message detected", asks to commit, and the file is not in the pushed commit.
 
 ## 0.8.0
 - [ ] After installing a build, returning to ZipShip asks "Delete the downloaded APK?"; Delete removes it, Keep leaves it.

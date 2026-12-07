@@ -7,11 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,13 +39,11 @@ fun ProjectHeader(
             )
             val repo = RepoUrl.parse(project.repoUrl)?.let { "${it.owner}/${it.repo}" } ?: project.repoUrl
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InfoChip(repo)
-                InfoChip("Branch ${project.branch}")
+                InfoChip("$repo · ${project.branch}")
                 status?.let { InfoChip(it.label, it.icon, it.color) }
             }
             Button(onClick = onImport, enabled = canImport, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Add, contentDescription = null)
-                Text("Import zip", Modifier.padding(start = 8.dp))
+                Text("Import zip")
             }
             if (!fileAccess) Text("Allow All files access in Settings to import.", style = MaterialTheme.typography.bodySmall)
         }

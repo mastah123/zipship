@@ -2,6 +2,20 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-07
+
+### Added
+- "How to get a token" guide in setup and Settings: links to create a GitHub account and the token page, expiration advice (30, 60 or 90 days), step by step instructions and a copyable permission list (Contents and Workflows: read and write, Actions: read).
+- ZipShip shows the days left before the token expires, and warns on the Projects screen a week before.
+- Details shows the latest build's version name and code, commit, time, and whether the installed app is up to date. The version is remembered after the APK is deleted.
+- Install apps appears as a permission.
+
+### Changed
+- All permissions (All files access, Install apps, Notifications) are grouped in one Permissions section, with a hint on what to switch on.
+- The + in Active is gone; adding a project stays in Projects.
+- Cleaner project header (repo and branch on one chip), flat titled sections instead of boxes, and icons on action buttons.
+- The "GitHub denied the request" message now names the permissions to check.
+
 ## [0.8.0] - 2026-12-07
 
 ### Added

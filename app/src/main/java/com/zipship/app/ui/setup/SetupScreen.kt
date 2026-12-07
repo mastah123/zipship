@@ -8,17 +8,15 @@ import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
 import com.zipship.app.ui.common.ScreenScaffold
 import com.zipship.app.ui.common.SectionCard
-import com.zipship.app.ui.settings.FileAccessCard
-import com.zipship.app.ui.settings.NotificationCard
+import com.zipship.app.ui.settings.PermissionsCard
 import com.zipship.app.ui.settings.TokenCard
 
 @Composable
 fun SetupScreen(model: AppViewModel) {
     ScreenScaffold("Set up ZipShip") {
-        Text("Complete these steps. Notifications are optional.")
-        FileAccessCard(model.fileAccess)
+        Text("Allow file access and Install apps, then add your GitHub token. Notifications are optional.")
+        PermissionsCard(model)
         TokenCard(model)
-        NotificationCard(model)
         SectionCard("First repository") {
             Text("Add a repository and choose its folder.")
             Button(

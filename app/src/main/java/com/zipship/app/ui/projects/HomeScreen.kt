@@ -56,11 +56,6 @@ fun HomeScreen(model: AppViewModel) {
         topBar = {
             TopAppBar(
                 title = { Text("Active") },
-                actions = {
-                    IconButton(onClick = { model.show(Screen.Form(null)) }) {
-                        Icon(Icons.Default.Add, contentDescription = "Add project")
-                    }
-                },
             )
         },
         bottomBar = { MainNavigation(model) },

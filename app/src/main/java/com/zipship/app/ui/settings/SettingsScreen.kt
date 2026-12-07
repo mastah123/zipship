@@ -14,9 +14,8 @@ fun SettingsScreen(model: AppViewModel) {
         onBack = if (model.incoming.pending != null) model::back else null,
         bottomBar = { MainNavigation(model) },
     ) {
-        FileAccessCard(model.fileAccess)
+        PermissionsCard(model)
         TokenCard(model)
-        NotificationCard(model)
         DownloadCard(model)
         LockCard(model)
         BackupCard(model)

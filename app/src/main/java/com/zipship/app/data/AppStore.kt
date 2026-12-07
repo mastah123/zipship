@@ -29,6 +29,15 @@ class AppStore(context: Context) {
         }
         set(value) = prefs.edit().putString(KEY_AUTHOR_NAME, value.name).putString(KEY_AUTHOR_EMAIL, value.email).apply()
 
+    /** When the GitHub token expires, in epoch milliseconds. 0 means no expiry date. */
+    var tokenExpiresAt: Long
+        get() = prefs.getLong(KEY_TOKEN_EXPIRES, 0L)
+        set(value) = prefs.edit().putLong(KEY_TOKEN_EXPIRES, value).putBoolean(KEY_TOKEN_EXPIRY_KNOWN, true).apply()
+
+    val tokenExpiryKnown: Boolean get() = prefs.getBoolean(KEY_TOKEN_EXPIRY_KNOWN, false)
+
+    fun clearTokenExpiry() = prefs.edit().remove(KEY_TOKEN_EXPIRES).remove(KEY_TOKEN_EXPIRY_KNOWN).apply()
+
     fun clearIdentity() = prefs.edit().remove(KEY_AUTHOR_NAME).remove(KEY_AUTHOR_EMAIL).apply()
 
     fun loadLibrary(): ProjectLibrary {
@@ -49,6 +58,8 @@ class AppStore(context: Context) {
         const val KEY_SETUP = "setupDone"
         const val KEY_MOBILE = "downloadOnMobile"
         const val KEY_LOCK = "lockEnabled"
+        const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"
+        const val KEY_TOKEN_EXPIRY_KNOWN = "tokenExpiryKnown"
         const val KEY_AUTHOR_NAME = "authorName"
         const val KEY_AUTHOR_EMAIL = "authorEmail"
     }

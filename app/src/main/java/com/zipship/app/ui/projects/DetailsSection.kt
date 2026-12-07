@@ -2,7 +2,18 @@ package com.zipship.app.ui.projects
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
+import com.zipship.app.install.ApkVersion
+import com.zipship.app.install.VersionCompare
+import com.zipship.app.ui.build.rememberInstalledVersion
+import com.zipship.app.ui.common.ButtonLabel
+import java.text.DateFormat
+import java.util.Date
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +46,10 @@ fun DetailsSection(
     canEdit: Boolean,
     onEdit: () -> Unit,
     onOpenBuild: () -> Unit,
+    captureVersion: (BuildRecord) -> Unit,
 ) {
     var refresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(record?.sha, record?.apks) { record?.let(captureVersion) }
     val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh) {
         value = null
         if (fileAccess) value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
@@ -59,18 +72,35 @@ fun DetailsSection(
                     onFailure = { Text(ErrorText.describe(it, null)) },
                 )
             }
-            OutlinedButton(onClick = { refresh++ }, enabled = fileAccess && status != null) { Text("Refresh") }
+            OutlinedButton(onClick = { refresh++ }, enabled = fileAccess && status != null) {
+                ButtonLabel(Icons.Default.Refresh, "Refresh")
+            }
         }
         SectionCard("Project settings") {
             SettingsSummary.lines(project.settings).forEach { (label, value) -> Text("$label: $value") }
-            OutlinedButton(onClick = onEdit, enabled = canEdit) { Text("Edit project") }
+            OutlinedButton(onClick = onEdit, enabled = canEdit) { ButtonLabel(Icons.Default.Edit, "Edit project") }
         }
         SectionCard("Latest build") {
             val chip = ProjectStatus.of(record, false)
-            when {
-                record == null -> Text("No build yet.")
-                chip != null -> InfoChip(chip.label, chip.icon, chip.color)
-                else -> Text("Commit ${record.sha.take(7)} · ${record.state.name.lowercase().replace('_', ' ')}")
+            if (record == null) {
+                Text("No build yet.")
+            } else {
+                if (chip != null) InfoChip(chip.label, chip.icon, chip.color)
+                val date = remember(record.startedAt) {
+                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(record.startedAt))
+                }
+                Text("Commit ${record.sha.take(7)} · $date")
+                if (record.packageName != null) {
+                    val version = ApkVersion(record.packageName, record.versionName, record.versionCode)
+                    Text("Version ${version.label}", style = MaterialTheme.typography.titleMedium)
+                    val installed = rememberInstalledVersion(record.packageName)
+                    Text(
+                        if (installed == null) VersionCompare.relation(null, record.versionCode)
+                        else "Installed ${installed.label} · ${VersionCompare.relation(installed.code, record.versionCode)}",
+                    )
+                } else {
+                    Text("The version appears once the build's APK has been downloaded.")
+                }
             }
             Button(onClick = onOpenBuild) { Text("Open Build tab") }
         }

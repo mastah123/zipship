@@ -37,6 +37,9 @@ data class BuildRecord(
     val note: String? = null,
     val prompted: Boolean = false,
     val deleteAsked: Boolean = false,
+    val packageName: String? = null,
+    val versionName: String? = null,
+    val versionCode: Long = 0,
 ) {
     fun sameWatch(other: BuildRecord) = sha == other.sha && startedAt == other.startedAt
 }

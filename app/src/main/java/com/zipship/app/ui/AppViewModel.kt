@@ -45,6 +45,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var notifications by mutableStateOf(notificationsAllowed())
         private set
+    var installApps by mutableStateOf(installAllowed())
+        private set
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
         private set
 
@@ -81,7 +83,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         ShareTargets.publish(application, library)
-        if (vault.hasToken() && !store.hasIdentity) checkSavedToken()
+        if (vault.hasToken() && (!store.hasIdentity || !store.tokenExpiryKnown)) checkSavedToken()
     }
 
     fun receive(uri: Uri, projectId: String?) {
@@ -124,7 +126,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshPermissions() {
         fileAccess = FileAccess.isGranted()
         notifications = notificationsAllowed()
+        installApps = installAllowed()
     }
+
+    private fun installAllowed() = getApplication<Application>().packageManager.canRequestPackageInstalls()
 
     fun allowMobileDownloads(allowed: Boolean) {
         store.downloadOnMobile = allowed

@@ -10,6 +10,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
+import com.zipship.app.model.TokenExpiry
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +36,21 @@ fun TokenCard(model: AppViewModel) {
     SectionCard("GitHub token") {
         Text(
             if (tokens.saved) "✓ Saved and encrypted on this phone."
-            else "Use a fine-grained token with Contents, Workflows and Actions set to read and write.",
+            else "A fine-grained token lets ZipShip push to your repositories and read builds.",
         )
+        if (tokens.saved) {
+            val expiresAt = tokens.expiresAt
+            val now = System.currentTimeMillis()
+            if (expiresAt == 0L) {
+                Text("No expiry date reported.")
+            } else {
+                Text(
+                    TokenExpiry.describe(expiresAt, now),
+                    color = if (TokenExpiry.isSoon(expiresAt, now)) MaterialTheme.colorScheme.error else Color.Unspecified,
+                )
+            }
+        }
+        TokenGuide(saved = tokens.saved)
         OutlinedTextField(
             value = input,
             onValueChange = { input = it },

@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,6 +25,7 @@ import com.zipship.app.build.BuildRecord
 import com.zipship.app.build.BuildState
 import com.zipship.app.model.Project
 import com.zipship.app.ui.AppViewModel
+import com.zipship.app.ui.common.ButtonLabel
 import com.zipship.app.ui.common.ConfirmDialog
 import com.zipship.app.ui.common.EmptyState
 import com.zipship.app.ui.common.InfoChip
@@ -73,11 +76,11 @@ fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
                 ApkList(record.apks)
                 if (installed) {
                     InfoChip("Already installed", Icons.Default.CheckCircle)
-                    OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { Text("Delete APK") }
+                    OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { ButtonLabel(Icons.Default.Delete, "Delete APK") }
                 }
                 ApkHistoryList(project.id, record.apks)
                 if (record.state == BuildState.PASSED) {
-                    OutlinedButton(onClick = { builds.redownload(record) }) { Text("Download again") }
+                    OutlinedButton(onClick = { builds.redownload(record) }) { ButtonLabel(Icons.Default.Refresh, "Download again") }
                 }
                 if (record.downloadPending) {
                     Button(onClick = { builds.downloadNow(record) }) { Text("Download now") }
@@ -85,13 +88,13 @@ fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
                 if (record.state == BuildState.STOPPED || record.state == BuildState.NO_RUN) {
                     Button(onClick = { builds.resume(record) }) { Text("Check again") }
                 }
-                OutlinedButton(onClick = { builds.checkLatest(project) }, enabled = canCheck) { Text("Check latest commit") }
+                OutlinedButton(onClick = { builds.checkLatest(project) }, enabled = canCheck) { ButtonLabel(Icons.Default.Refresh, "Check latest commit") }
             }
         }
         OutlinedButton(
             onClick = { confirmClear = true },
             enabled = !busy && record?.state?.active != true,
-        ) { Text("Clear downloads") }
+        ) { ButtonLabel(Icons.Default.Delete, "Clear downloads") }
     }
 
     if (confirmClear) {

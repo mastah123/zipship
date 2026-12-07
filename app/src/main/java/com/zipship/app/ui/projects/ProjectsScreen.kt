@@ -37,6 +37,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zipship.app.build.BuildHub
 import com.zipship.app.model.Project
 import com.zipship.app.model.RepoUrl
+import com.zipship.app.model.TokenExpiry
+import androidx.compose.material3.OutlinedButton
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
 import com.zipship.app.ui.build.ProjectStatus
@@ -53,6 +55,8 @@ fun ProjectsScreen(model: AppViewModel) {
     val records by BuildHub.records.collectAsStateWithLifecycle()
     var removing by remember { mutableStateOf<Project?>(null) }
     val projects = library.projects.sortedByDescending { it.pinned }
+    val showExpiry = model.tokens.saved && model.tokens.expiresAt > 0 &&
+        TokenExpiry.isSoon(model.tokens.expiresAt, System.currentTimeMillis())
 
     Scaffold(
         topBar = {
@@ -83,6 +87,21 @@ fun ProjectsScreen(model: AppViewModel) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (showExpiry) {
+                    item {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    TokenExpiry.describe(model.tokens.expiresAt, System.currentTimeMillis()),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                                Text("Create a new token in Settings before pushes stop working.")
+                                OutlinedButton(onClick = { model.show(Screen.Settings) }) { Text("Open Settings") }
+                            }
+                        }
+                    }
+                }
                 items(projects, key = { it.id }) { project ->
                     ProjectRow(
                         project = project,

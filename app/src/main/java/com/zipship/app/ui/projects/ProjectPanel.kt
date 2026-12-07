@@ -62,6 +62,7 @@ fun ProjectPanel(
                 canEdit = session?.busy != true,
                 onEdit = { model.show(Screen.Form(project.id)) },
                 onOpenBuild = { tab = TAB_BUILD },
+                captureVersion = model.builds::captureVersion,
             )
             TAB_IMPORT -> {
                 ProjectHeader(
