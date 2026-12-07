@@ -3,7 +3,6 @@ package com.zipship.app.ui.projects
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,7 +12,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -34,7 +32,6 @@ import com.zipship.app.ui.Screen
 import com.zipship.app.ui.build.ProjectStatus
 import com.zipship.app.ui.common.EmptyState
 import com.zipship.app.ui.common.MainNavigation
-import com.zipship.app.ui.common.SectionCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -58,7 +55,7 @@ fun HomeScreen(model: AppViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ZipShip") },
+                title = { Text("Active") },
                 actions = {
                     IconButton(onClick = { model.show(Screen.Form(null)) }) {
                         Icon(Icons.Default.Add, contentDescription = "Add project")
@@ -75,7 +72,17 @@ fun HomeScreen(model: AppViewModel) {
                     library.openProjects,
                     library.activeId,
                     status = { ProjectStatus.of(records[it], it in uncommitted) },
-                ) { model.update(library.open(it)) }
+                    canEdit = { model.imports.session(it)?.busy != true },
+                    onSelect = { model.update(library.open(it)) },
+                ) { project, action ->
+                    when (action) {
+                        TabAction.PIN -> model.update(library.togglePin(project.id))
+                        TabAction.MOVE_LEFT -> model.update(library.move(project.id, -1))
+                        TabAction.MOVE_RIGHT -> model.update(library.move(project.id, 1))
+                        TabAction.CLOSE -> model.update(library.close(project.id))
+                        TabAction.EDIT -> model.show(Screen.Form(project.id))
+                    }
+                }
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -92,24 +99,15 @@ fun HomeScreen(model: AppViewModel) {
                         )
                     }
                 }
-                val closed = library.projects.filterNot { it.id in library.openIds }.sortedByDescending { it.pinned }
-                if (closed.isNotEmpty()) {
-                    SectionCard("Saved projects") {
-                        closed.forEach { project ->
-                            OutlinedButton(
-                                onClick = { model.update(library.open(project.id)) },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) { Text("Open ${project.name}") }
-                        }
-                    }
-                }
-                if (library.projects.isEmpty()) {
+                if (active == null) {
+                    val none = library.projects.isEmpty()
                     EmptyState(
                         icon = Icons.Default.Home,
-                        title = "No projects yet",
-                        text = "Add a GitHub repository, then share zips from Claude straight into it.",
-                        action = "Add project",
-                        onAction = { model.show(Screen.Form(null)) },
+                        title = if (none) "No projects yet" else "No open projects",
+                        text = if (none) "Add a GitHub repository, then share zips from Claude straight into it."
+                        else "Open a project from the Projects list to work on it here.",
+                        action = if (none) "Add project" else "Go to Projects",
+                        onAction = { model.show(if (none) Screen.Form(null) else Screen.Projects) },
                     )
                 }
             }

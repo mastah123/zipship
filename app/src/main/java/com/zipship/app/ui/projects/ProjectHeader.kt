@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -24,28 +23,23 @@ import com.zipship.app.model.RepoUrl
 import com.zipship.app.ui.build.ProjectStatus
 import com.zipship.app.ui.common.InfoChip
 
-/** Project name, repo and branch chips, status, the menu and the one main Import zip button. */
+/** Project name, repo and branch chips, status and the one main Import zip button. */
 @Composable
 fun ProjectHeader(
     project: Project,
     status: ProjectStatus?,
     canImport: Boolean,
     fileAccess: Boolean,
-    menu: @Composable () -> Unit,
     onImport: () -> Unit,
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    project.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                menu()
-            }
+            Text(
+                project.name,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             val repo = RepoUrl.parse(project.repoUrl)?.let { "${it.owner}/${it.repo}" } ?: project.repoUrl
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InfoChip(repo)

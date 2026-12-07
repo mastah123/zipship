@@ -1,8 +1,8 @@
-# Testing checklist (0.6.1)
+# Testing checklist (0.7.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.6.1.
+- [ ] The APK installs; Settings shows 0.7.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -56,6 +56,17 @@
 - [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
 - [ ] Export, then import on a clean install: projects return, the token does not.
 - [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+
+## 0.7.0
+- [ ] The bottom bar shows Projects, Active and Settings; Back returns to Active.
+- [ ] Projects lists every saved repo; tapping one opens it as a tab and switches to Active.
+- [ ] The row menu: Open, Edit and Remove work; Remove asks first and keeps the files.
+- [ ] On Active, tapping another tab switches to it; tapping the active tab again opens the dropdown.
+- [ ] The dropdown: Pin/Unpin, Move left, Move right, Close tab and Edit project all work; Edit is disabled during an import.
+- [ ] Closing the last tab shows "No open projects" with a working "Go to Projects" button.
+- [ ] Details shows clone state (Refresh works), the settings summary (Edit project works) and the latest build ("Open Build tab" works).
+- [ ] History is a tab inside the project and shows that project's commits; Undo, Push and Check build still work.
+- [ ] The header with chips and Import zip stays visible on all four tabs.
 
 ## 0.6.0
 - [ ] The bottom bar switches between Projects, History and Settings; Back returns to Projects.

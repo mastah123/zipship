@@ -19,14 +19,14 @@ import com.zipship.app.build.BuildRecord
 import com.zipship.app.model.Project
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
+import com.zipship.app.ui.history.HistoryTab
 import com.zipship.app.ui.build.BuildSection
 import com.zipship.app.ui.build.ProjectStatus
-import com.zipship.app.ui.common.ConfirmDialog
 import com.zipship.app.ui.common.ShowSnackbar
 import com.zipship.app.ui.importzip.ImportSection
 import com.zipship.app.ui.importzip.ZIP_TYPES
 
-/** One project: header, then Import and Build tabs. */
+/** One project: header, then Details, Import, Build and History tabs. */
 @Composable
 fun ProjectPanel(
     model: AppViewModel,
@@ -35,13 +35,10 @@ fun ProjectPanel(
     record: BuildRecord?,
     host: SnackbarHostState,
 ) {
-    val library = model.library
     val session = model.imports.session(project.id)
-    var tab by rememberSaveable(project.id) { mutableIntStateOf(0) }
+    var tab by rememberSaveable(project.id) { mutableIntStateOf(TAB_IMPORT) }
     var mode by rememberSaveable(project.id, project.settings.commitMode) { mutableStateOf(project.settings.commitMode) }
     var dryRun by rememberSaveable { mutableStateOf(false) }
-    var details by rememberSaveable(project.id) { mutableStateOf(false) }
-    var confirmRemove by rememberSaveable(project.id) { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) model.pickZip(project.id, uri, mode, dryRun)
     }
@@ -57,40 +54,30 @@ fun ProjectPanel(
             status = status,
             canImport = model.fileAccess && !model.incoming.loading && session?.busy != true,
             fileAccess = model.fileAccess,
-            menu = {
-                ProjectMenu(
-                    project = project,
-                    busy = session?.busy == true,
-                    onDetails = { details = true },
-                    onHistory = { model.show(Screen.History) },
-                    onPin = { model.update(library.togglePin(project.id)) },
-                    onMove = { model.update(library.move(project.id, it)) },
-                    onEdit = { model.show(Screen.Form(project.id)) },
-                    onClose = { model.update(library.close(project.id)) },
-                    onRemove = { confirmRemove = true },
-                )
-            },
-            onImport = { tab = 0; picker.launch(ZIP_TYPES) },
+            onImport = { tab = TAB_IMPORT; picker.launch(ZIP_TYPES) },
         )
         TabRow(selectedTabIndex = tab) {
-            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Import") })
-            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Build") })
+            TABS.forEachIndexed { index, name ->
+                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(name) })
+            }
         }
-        if (tab == 0) {
-            ImportSection(model, project, host, mode, { mode = it }, dryRun, { dryRun = it })
-        } else {
-            BuildSection(model, project, record)
+        when (tab) {
+            TAB_DETAILS -> DetailsSection(
+                project = project,
+                fileAccess = model.fileAccess,
+                record = record,
+                canEdit = session?.busy != true,
+                onEdit = { model.show(Screen.Form(project.id)) },
+                onOpenBuild = { tab = TAB_BUILD },
+            )
+            TAB_IMPORT -> ImportSection(model, project, host, mode, { mode = it }, dryRun, { dryRun = it })
+            TAB_BUILD -> BuildSection(model, project, record)
+            else -> HistoryTab(model, project, host)
         }
-    }
-
-    if (details) CloneDetailsDialog(project, model.fileAccess) { details = false }
-    if (confirmRemove) {
-        ConfirmDialog(
-            title = "Remove project?",
-            text = "\"${project.name}\" is removed from ZipShip. Its folder and files stay on your phone.",
-            action = "Remove",
-            onConfirm = { confirmRemove = false; model.removeProject(project.id) },
-            onDismiss = { confirmRemove = false },
-        )
     }
 }
+
+private val TABS = listOf("Details", "Import", "Build", "History")
+private const val TAB_DETAILS = 0
+private const val TAB_IMPORT = 1
+private const val TAB_BUILD = 2

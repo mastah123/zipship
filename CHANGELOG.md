@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-07
+
+### Changed
+- Bottom navigation is now Projects, Active and Settings. **Projects** lists every saved repo (tap to open it as a tab; a row menu has Open, Edit and Remove). **Active** shows the open project tabs.
+- Tapping the already-active project tab opens a dropdown: Pin/Unpin, Move left, Move right, Close tab, Edit project.
+- Each project now has Details, Import, Build and History tabs. History moved from the bottom bar into the project.
+- The "Saved projects" section and the old project menu are gone.
+
+### Added
+- Details tab: local clone state with Refresh, a summary of the project settings with an Edit button, and the latest build status.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed

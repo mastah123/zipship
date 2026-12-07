@@ -12,22 +12,22 @@ import androidx.compose.runtime.Composable
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
 
-/** The bottom bar shared by Projects, History and Settings. */
+/** The bottom bar: all projects, the open ones, and settings. */
 @Composable
 fun MainNavigation(model: AppViewModel) {
     val screen = model.screen
     NavigationBar {
         NavigationBarItem(
-            selected = screen == Screen.Home,
-            onClick = { if (screen != Screen.Home) model.show(Screen.Home) },
-            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+            selected = screen == Screen.Projects,
+            onClick = { if (screen != Screen.Projects) model.show(Screen.Projects) },
+            icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
             label = { Text("Projects") },
         )
         NavigationBarItem(
-            selected = screen == Screen.History,
-            onClick = { if (screen != Screen.History) model.show(Screen.History) },
-            icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-            label = { Text("History") },
+            selected = screen == Screen.Home,
+            onClick = { if (screen != Screen.Home) model.show(Screen.Home) },
+            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+            label = { Text("Active") },
         )
         NavigationBarItem(
             selected = screen == Screen.Settings,

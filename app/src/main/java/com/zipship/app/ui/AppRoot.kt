@@ -6,12 +6,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.zipship.app.ui.build.InstallPrompt
 import com.zipship.app.ui.build.LogScreen
-import com.zipship.app.ui.history.HistoryScreen
 import com.zipship.app.ui.importzip.DiffScreen
 import com.zipship.app.ui.importzip.PickProjectScreen
 import com.zipship.app.ui.lock.LockScreen
 import com.zipship.app.ui.projects.HomeScreen
 import com.zipship.app.ui.projects.ProjectFormScreen
+import com.zipship.app.ui.projects.ProjectsScreen
 import com.zipship.app.ui.settings.SettingsScreen
 import com.zipship.app.ui.setup.SetupScreen
 
@@ -43,7 +43,7 @@ private fun AppContent(model: AppViewModel) {
         Screen.PickProject -> PickProjectScreen(model)
         is Screen.Diff -> DiffScreen(model, screen.projectId, screen.path)
         is Screen.Log -> LogScreen(model, screen.projectId)
-        Screen.History -> HistoryScreen(model)
+        Screen.Projects -> ProjectsScreen(model)
     }
     InstallPrompt()
 }
