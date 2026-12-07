@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-12-07
+
+### Fixed
+- Build error in the Import tab (wrong argument passed to the commit mode chips).
+
 ## [0.6.0] - 2026-12-07
 
 ### Changed

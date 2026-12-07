@@ -72,7 +72,7 @@ fun ImportSection(
         }
         if (session?.busy != true) {
             SectionCard("Options") {
-                ModeChips(mode, onMode)
+                ModeChips(mode, onSelect = onMode)
                 DryRunToggle(dryRun, onDryRun)
                 if (model.incoming.loading) LoadingBar("Reading zip…")
                 if (mode == CommitMode.AUTO) {

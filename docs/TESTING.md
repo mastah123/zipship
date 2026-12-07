@@ -1,8 +1,8 @@
-# Testing checklist (0.6.0)
+# Testing checklist (0.6.1)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.6.0.
+- [ ] The APK installs; Settings shows 0.6.1.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
