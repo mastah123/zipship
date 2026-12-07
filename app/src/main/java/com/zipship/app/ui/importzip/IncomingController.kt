@@ -28,6 +28,10 @@ class IncomingController(private val context: Context, private val scope: Corout
         IncomingZips.clearAll(context)
     }
 
+    fun clearError() {
+        error = null
+    }
+
     fun receive(uri: Uri, onReady: (IncomingZip) -> Unit) {
         discard()
         loading = true

@@ -1,97 +1,95 @@
 package com.zipship.app.ui.projects
 
-import com.zipship.app.ui.common.SkeletonLines
-import androidx.compose.foundation.horizontalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.zipship.app.git.ErrorText
-import com.zipship.app.git.RepoManager
-import com.zipship.app.git.RepoStatus
+import com.zipship.app.build.BuildRecord
 import com.zipship.app.model.Project
+import com.zipship.app.ui.AppViewModel
+import com.zipship.app.ui.Screen
+import com.zipship.app.ui.build.BuildSection
+import com.zipship.app.ui.build.ProjectStatus
 import com.zipship.app.ui.common.ConfirmDialog
-import com.zipship.app.ui.common.SectionCard
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.File
+import com.zipship.app.ui.common.ShowSnackbar
+import com.zipship.app.ui.importzip.ImportSection
+import com.zipship.app.ui.importzip.ZIP_TYPES
 
+/** One project: header, then Import and Build tabs. */
 @Composable
 fun ProjectPanel(
+    model: AppViewModel,
     project: Project,
-    fileAccess: Boolean,
-    busy: Boolean,
-    revision: Any?,
-    importSection: @Composable () -> Unit,
-    buildSection: @Composable () -> Unit,
-    onEdit: () -> Unit,
-    onClose: () -> Unit,
-    onRemove: () -> Unit,
-    onHistory: () -> Unit,
-    onPin: () -> Unit,
-    onMove: (Int) -> Unit,
+    status: ProjectStatus?,
+    record: BuildRecord?,
+    host: SnackbarHostState,
 ) {
-    var refresh by remember { mutableIntStateOf(0) }
-    var confirmRemove by remember(project.id) { mutableStateOf(false) }
-    val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh, revision) {
-        value = null
-        value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
+    val library = model.library
+    val session = model.imports.session(project.id)
+    var tab by rememberSaveable(project.id) { mutableIntStateOf(0) }
+    var mode by rememberSaveable(project.id, project.settings.commitMode) { mutableStateOf(project.settings.commitMode) }
+    var dryRun by rememberSaveable { mutableStateOf(false) }
+    var details by rememberSaveable(project.id) { mutableStateOf(false) }
+    var confirmRemove by rememberSaveable(project.id) { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) model.pickZip(project.id, uri, mode, dryRun)
     }
 
-    SectionCard(project.name) {
-        Text(project.repoUrl)
-        Text("Branch: ${project.branch}")
-        Text("Folder: ${project.folder}")
+    ShowSnackbar(host, model.builds.messages[project.id] ?: model.builds.infos[project.id]) {
+        model.builds.consumeMessages(project.id)
     }
-    importSection()
-    buildSection()
-    SectionCard("Local clone") {
-        val result = status
-        when {
-            !fileAccess -> Text("Allow All files access in Settings to read this folder.")
-            result == null -> SkeletonLines(3)
-            else -> result.fold(
-                onSuccess = {
-                    Text("Current branch: ${it.branch}")
-                    Text("Last commit: ${it.lastCommit ?: "none yet"}")
-                    Text("Uncommitted files: ${it.changedFiles}")
-                },
-                onFailure = { Text(ErrorText.describe(it, null)) },
-            )
+    ShowSnackbar(host, model.incoming.error) { model.incoming.clearError() }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ProjectHeader(
+            project = project,
+            status = status,
+            canImport = model.fileAccess && !model.incoming.loading && session?.busy != true,
+            fileAccess = model.fileAccess,
+            menu = {
+                ProjectMenu(
+                    project = project,
+                    busy = session?.busy == true,
+                    onDetails = { details = true },
+                    onHistory = { model.show(Screen.History) },
+                    onPin = { model.update(library.togglePin(project.id)) },
+                    onMove = { model.update(library.move(project.id, it)) },
+                    onEdit = { model.show(Screen.Form(project.id)) },
+                    onClose = { model.update(library.close(project.id)) },
+                    onRemove = { confirmRemove = true },
+                )
+            },
+            onImport = { tab = 0; picker.launch(ZIP_TYPES) },
+        )
+        TabRow(selectedTabIndex = tab) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Import") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Build") })
         }
-        OutlinedButton(onClick = { refresh++ }, enabled = fileAccess && result != null) { Text("Refresh") }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = onEdit, enabled = !busy) { Text("Edit") }
-        TextButton(onClick = onClose) { Text("Close tab") }
-        TextButton(onClick = { confirmRemove = true }, enabled = !busy) { Text("Remove") }
-    }
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = onHistory, enabled = fileAccess) { Text("History") }
-        TextButton(onClick = onPin) { Text(if (project.pinned) "Unpin" else "Pin") }
-        TextButton(onClick = { onMove(-1) }) { Text("Move left") }
-        TextButton(onClick = { onMove(1) }) { Text("Move right") }
+        if (tab == 0) {
+            ImportSection(model, project, host, mode, { mode = it }, dryRun, { dryRun = it })
+        } else {
+            BuildSection(model, project, record)
+        }
     }
 
+    if (details) CloneDetailsDialog(project, model.fileAccess) { details = false }
     if (confirmRemove) {
         ConfirmDialog(
             title = "Remove project?",
             text = "\"${project.name}\" is removed from ZipShip. Its folder and files stay on your phone.",
             action = "Remove",
-            onConfirm = { confirmRemove = false; onRemove() },
+            onConfirm = { confirmRemove = false; model.removeProject(project.id) },
             onDismiss = { confirmRemove = false },
         )
     }

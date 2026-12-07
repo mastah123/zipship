@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-07
+
+### Changed
+- New project screen: a header with repo, branch and status chips and one main **Import zip** button.
+- Each project has **Import** and **Build** tabs. Clone details, History, Pin, Move, Edit, Close tab and Remove moved into the project menu.
+- Build results show status chips with icons.
+- Imports show a step tracker: Check zip, Sync, Scan, Review, Push.
+- Bottom navigation: Projects, History and Settings. History shows the open project's commits.
+- Messages appear as snackbars instead of inline text.
+
+### Added
+- Friendly empty states for no projects, no zip, no build, no commits and no open project.
+
 ## [0.5.0] - 2026-12-06
 
 ### Changed

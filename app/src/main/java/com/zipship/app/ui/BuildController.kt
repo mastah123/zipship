@@ -30,6 +30,11 @@ class BuildController(
     val messages = mutableStateMapOf<String, String>()
     private val busy = mutableStateMapOf<String, Boolean>()
 
+    fun consumeMessages(projectId: String) {
+        messages.remove(projectId)
+        infos.remove(projectId)
+    }
+
     fun isBusy(projectId: String) = busy[projectId] == true
 
     val infos = mutableStateMapOf<String, String>()

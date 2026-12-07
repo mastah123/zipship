@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 fun ScreenScaffold(
     title: String,
     onBack: (() -> Unit)? = null,
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
@@ -40,6 +41,7 @@ fun ScreenScaffold(
                 },
             )
         },
+        bottomBar = bottomBar,
     ) { padding ->
         Column(
             modifier = Modifier

@@ -19,6 +19,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import com.zipship.app.ui.Screen
+import com.zipship.app.ui.common.EmptyState
+import com.zipship.app.ui.common.MainNavigation
+import com.zipship.app.ui.common.ShowSnackbar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,8 +41,10 @@ import com.zipship.app.ui.common.ConfirmDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryScreen(model: AppViewModel, projectId: String) {
-    val project = model.library.find(projectId)
+fun HistoryScreen(model: AppViewModel) {
+    val project = model.library.active
+    val projectId = project?.id.orEmpty()
+    val host = remember { SnackbarHostState() }
     val history = model.history
     val results by BuildHub.results.collectAsStateWithLifecycle()
     var undoing by remember { mutableStateOf<CommitEntry?>(null) }
@@ -45,27 +54,41 @@ fun HistoryScreen(model: AppViewModel, projectId: String) {
         topBar = {
             TopAppBar(
                 title = { Text(project?.name ?: "History") },
-                navigationIcon = {
-                    IconButton(onClick = model::back) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
             )
         },
+        bottomBar = { MainNavigation(model) },
+        snackbarHost = { SnackbarHost(host) },
     ) { padding ->
         LazyColumn(
             Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (project == null) {
+                item {
+                    EmptyState(
+                        icon = Icons.AutoMirrored.Filled.List,
+                        title = "No project open",
+                        text = "Open a project to see its commits.",
+                        action = "Go to projects",
+                        onAction = { model.show(Screen.Home) },
+                    )
+                }
+                return@LazyColumn
+            }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (history.busy) LoadingBar(history.step.ifBlank { "Working…" })
-                    history.message?.let { Text(it) }
                 }
             }
             if (entries == null) item { SkeletonList(4) }
-            if (entries != null && entries.isEmpty()) item { Text("No commits yet.") }
+            if (entries != null && entries.isEmpty()) item {
+                EmptyState(
+                    icon = Icons.AutoMirrored.Filled.List,
+                    title = "No commits yet",
+                    text = "Commits you push from ZipShip appear here.",
+                )
+            }
             itemsIndexed(entries.orEmpty(), key = { _, entry -> entry.id }) { index, entry ->
                 if (project != null) {
                     CommitRow(
@@ -81,6 +104,8 @@ fun HistoryScreen(model: AppViewModel, projectId: String) {
             }
         }
     }
+
+    ShowSnackbar(host, history.message) { history.clearMessage() }
 
     val pending = undoing
     if (pending != null && project != null) {

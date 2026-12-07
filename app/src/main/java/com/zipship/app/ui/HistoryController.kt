@@ -36,6 +36,10 @@ class HistoryController(
     var step by mutableStateOf("")
         private set
 
+    fun clearMessage() {
+        message = null
+    }
+
     fun open(projectId: String) {
         entries = null
         message = null

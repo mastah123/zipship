@@ -30,7 +30,7 @@ sealed interface Screen {
     data class Form(val projectId: String?) : Screen
     data class Diff(val projectId: String, val path: String) : Screen
     data class Log(val projectId: String) : Screen
-    data class History(val projectId: String) : Screen
+    data object History : Screen
 }
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -142,7 +142,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun show(next: Screen) {
         if (next is Screen.Form) form.start(next.projectId)
-        if (next is Screen.History) history.open(next.projectId)
+        if (next == Screen.History) library.activeId?.let(history::open)
         screen = next
     }
 

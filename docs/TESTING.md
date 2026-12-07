@@ -1,8 +1,8 @@
-# Testing checklist (0.5.0)
+# Testing checklist (0.6.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.5.0.
+- [ ] The APK installs; Settings shows 0.6.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -56,6 +56,17 @@
 - [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
 - [ ] Export, then import on a clean install: projects return, the token does not.
 - [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+
+## 0.6.0
+- [ ] The bottom bar switches between Projects, History and Settings; Back returns to Projects.
+- [ ] The project header shows repo, branch and status chips; Import zip opens the file picker and is disabled without file access.
+- [ ] Import and Build tabs switch; the Build tab shows "No build yet" with a working "Check latest commit" button when empty.
+- [ ] The project menu: Clone details (with Refresh), History, Pin, Move left/right, Edit, Close tab and Remove all work.
+- [ ] The step tracker moves Check zip, Sync, Scan, Review, Push; a blocked sync marks Sync with a warning.
+- [ ] Build chips show Building, Build failed or Build passed with icons.
+- [ ] Errors, rebuild notes and "Pushed commit..." appear as snackbars; the import clears after a push.
+- [ ] History shows the open project's commits; with no project open it shows an empty state.
+- [ ] Colors follow the wallpaper (Android 12+) in light and dark mode.
 
 ## 0.5.0
 - [ ] After "Check and save" or "Test", Settings shows "Commits are made as <username> <id+username@users.noreply.github.com>".

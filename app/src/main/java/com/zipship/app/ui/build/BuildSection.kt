@@ -1,35 +1,56 @@
 package com.zipship.app.ui.build
 
-import com.zipship.app.ui.common.LoadingBar
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.zipship.app.build.BuildRecord
 import com.zipship.app.build.BuildState
 import com.zipship.app.model.Project
 import com.zipship.app.ui.AppViewModel
+import com.zipship.app.ui.common.EmptyState
+import com.zipship.app.ui.common.InfoChip
+import com.zipship.app.ui.common.LoadingBar
 import com.zipship.app.ui.common.SectionCard
 
+/** The Build tab: the latest build's status, runs, APKs and actions. */
 @Composable
 fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
     val context = LocalContext.current
     val builds = model.builds
     val busy = builds.isBusy(project.id)
+    val canCheck = model.fileAccess && !busy && record?.state?.active != true
 
-    SectionCard("Build") {
-        if (record == null) {
-            Text("Push a zip, or check the clone's latest commit.")
-        } else {
-            Text("Commit ${record.sha.take(7)} · ${label(record.state)}", style = MaterialTheme.typography.titleSmall)
+    if (record == null) {
+        EmptyState(
+            icon = Icons.Default.Build,
+            title = "No build yet",
+            text = "Push a zip, or check the latest commit of the clone.",
+            action = "Check latest commit",
+            actionEnabled = canCheck,
+            onAction = { builds.checkLatest(project) },
+        )
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionCard("Commit ${record.sha.take(7)}") {
+            val status = ProjectStatus.of(record, false)
+            if (status != null) {
+                InfoChip(status.label, status.icon, status.color)
+            } else {
+                InfoChip(label(record.state).replaceFirstChar { it.uppercase() }, Icons.Default.Info)
+            }
             if (record.state.active) LoadingBar(label(record.state).replaceFirstChar { it.uppercase() } + "…")
             record.runs.forEach { run ->
                 TextButton(
@@ -52,13 +73,8 @@ fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
             if (record.state == BuildState.STOPPED || record.state == BuildState.NO_RUN) {
                 Button(onClick = { builds.resume(record) }) { Text("Check again") }
             }
+            OutlinedButton(onClick = { builds.checkLatest(project) }, enabled = canCheck) { Text("Check latest commit") }
         }
-        builds.messages[project.id]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        builds.infos[project.id]?.let { Text(it) }
-        OutlinedButton(
-            onClick = { builds.checkLatest(project) },
-            enabled = model.fileAccess && !busy && record?.state?.active != true,
-        ) { Text("Check latest commit") }
     }
 }
 
