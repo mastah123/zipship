@@ -64,6 +64,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         library = { library },
         onSaved = { project ->
             imports.dismiss(project.id)
+            history.forget(project.id)
             if (library.find(project.id)?.repoUrl.let { it != null && it != project.repoUrl }) {
                 BuildHub.remove(project.id)
             }
@@ -124,6 +125,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun removeProject(id: String) {
+        history.forget(id)
         imports.dismiss(id)
         BuildHub.remove(id)
         update(library.remove(id))

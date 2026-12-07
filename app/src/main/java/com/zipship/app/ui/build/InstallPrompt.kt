@@ -24,24 +24,37 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zipship.app.build.BuildHub
 import com.zipship.app.build.BuildRecord
+import com.zipship.app.install.InstallTracker
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.common.ConfirmDialog
 import com.zipship.app.ui.common.InfoChip
 
-/** Pops up once when a downloaded build is ready, and again to offer deleting the APK once it is installed. */
+/**
+ * Pops up once when a downloaded build is ready, and offers to delete the APK afterwards: when the app is
+ * seen installed (ZipShip itself), or when you come back from Android's installer.
+ */
 @Composable
 fun InstallPrompt(model: AppViewModel) {
     val records by BuildHub.records.collectAsStateWithLifecycle()
+    var returned by remember { mutableStateOf<String?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { InstallTracker.take()?.let { returned = it } }
+
     val ready = records.values.firstOrNull { it.apks.isNotEmpty() && !it.prompted && !it.state.active }
+    // Back from the installer: the "Ready to install" pop-up has done its job.
+    LaunchedEffect(returned, ready?.projectId) {
+        if (ready != null && returned != null && returned in ready.apks) BuildHub.markPrompted(ready.projectId)
+    }
     if (ready != null) {
         ReadyDialog(model, ready)
         return
     }
-    records.values.filter { it.apks.isNotEmpty() && it.prompted && !it.deleteAsked && !it.state.active }
-        .forEach { key(it.projectId) { InstalledDialog(model, it) } }
+    records.values.filter { it.apks.isNotEmpty() && it.prompted && !it.state.active }
+        .forEach { key(it.projectId) { InstalledDialog(model, it, returned in it.apks) { returned = null } } }
 }
 
 @Composable
@@ -83,20 +96,28 @@ private fun ReadyDialog(model: AppViewModel, ready: BuildRecord) {
 }
 
 @Composable
-private fun InstalledDialog(model: AppViewModel, record: BuildRecord) {
-    if (!rememberInstalled(record.apks)) return
-    val keep = { model.builds.keepApk(record.projectId) }
+private fun InstalledDialog(model: AppViewModel, record: BuildRecord, fromInstaller: Boolean, onHandled: () -> Unit) {
+    val seenInstalled = rememberInstalled(record.apks) && !record.deleteAsked
+    if (!fromInstaller && !seenInstalled) return
+    val keep = {
+        if (fromInstaller) onHandled() else model.builds.keepApk(record.projectId)
+    }
     AlertDialog(
         onDismissRequest = keep,
         icon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
-        title = { Text("App installed") },
+        title = { Text(if (fromInstaller) "Back from the installer" else "App installed") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 InfoChip("${record.projectName} · commit ${record.sha.take(7)}")
-                Text("Delete the downloaded APK to free space? You can download it again from the Build tab.")
+                Text(
+                    if (fromInstaller) "Delete the downloaded APK to free space? Keep it if the install didn't finish."
+                    else "Delete the downloaded APK to free space? You can download it again from the Build pop-up.",
+                )
             }
         },
-        confirmButton = { TextButton(onClick = { model.builds.deleteApk(record) }) { Text("Delete APK") } },
+        confirmButton = {
+            TextButton(onClick = { model.builds.deleteApk(record); onHandled() }) { Text("Delete APK") }
+        },
         dismissButton = { TextButton(onClick = keep) { Text("Keep") } },
     )
 }

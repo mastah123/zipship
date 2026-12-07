@@ -54,7 +54,31 @@ fun DetailsSection(
         value = null
         if (fileAccess) value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionCard("Latest build") {
+            val chip = ProjectStatus.of(record, false)
+            if (record == null) {
+                Text("No build yet.")
+            } else {
+                if (chip != null) InfoChip(chip.label, chip.icon, chip.color)
+                val date = remember(record.startedAt) {
+                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(record.startedAt))
+                }
+                Text("Commit ${record.sha.take(7)} · $date")
+                if (record.packageName != null) {
+                    val version = ApkVersion(record.packageName, record.versionName, record.versionCode)
+                    Text("Version ${version.label}", style = MaterialTheme.typography.titleMedium)
+                    // Android only lets ZipShip see its own installation, not other apps.
+                    val installed = rememberInstalledVersion(record.packageName)
+                    if (installed != null) {
+                        Text("Installed ${installed.label} · ${VersionCompare.relation(installed.code, record.versionCode)}")
+                    }
+                } else {
+                    Text("The version appears once the build's APK has been downloaded.")
+                }
+            }
+            Button(onClick = onOpenBuild) { Text("Open Build tab") }
+        }
         SectionCard("Local clone") {
             Text(project.repoUrl)
             Text("Branch: ${project.branch}")
@@ -79,30 +103,6 @@ fun DetailsSection(
         SectionCard("Project settings") {
             SettingsSummary.lines(project.settings).forEach { (label, value) -> Text("$label: $value") }
             OutlinedButton(onClick = onEdit, enabled = canEdit) { ButtonLabel(Icons.Default.Edit, "Edit project") }
-        }
-        SectionCard("Latest build") {
-            val chip = ProjectStatus.of(record, false)
-            if (record == null) {
-                Text("No build yet.")
-            } else {
-                if (chip != null) InfoChip(chip.label, chip.icon, chip.color)
-                val date = remember(record.startedAt) {
-                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(record.startedAt))
-                }
-                Text("Commit ${record.sha.take(7)} · $date")
-                if (record.packageName != null) {
-                    val version = ApkVersion(record.packageName, record.versionName, record.versionCode)
-                    Text("Version ${version.label}", style = MaterialTheme.typography.titleMedium)
-                    val installed = rememberInstalledVersion(record.packageName)
-                    Text(
-                        if (installed == null) VersionCompare.relation(null, record.versionCode)
-                        else "Installed ${installed.label} · ${VersionCompare.relation(installed.code, record.versionCode)}",
-                    )
-                } else {
-                    Text("The version appears once the build's APK has been downloaded.")
-                }
-            }
-            Button(onClick = onOpenBuild) { Text("Open Build tab") }
         }
     }
 }

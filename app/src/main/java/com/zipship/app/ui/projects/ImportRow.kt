@@ -75,8 +75,8 @@ fun ImportRow(
             Row(
                 Modifier.weight(1f)
                     .clickable(enabled = enabled && !reading) { onTap() }
-                    .padding(start = 16.dp, top = 14.dp, bottom = 14.dp, end = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {

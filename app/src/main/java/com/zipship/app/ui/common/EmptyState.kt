@@ -28,9 +28,9 @@ fun EmptyState(
     onAction: () -> Unit = {},
 ) {
     Column(
-        modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 16.dp),
+        modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)

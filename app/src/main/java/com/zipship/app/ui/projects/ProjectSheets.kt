@@ -51,12 +51,12 @@ fun ProjectSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (scrollable) {
                     Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         content = content,
                     )
                 } else {
@@ -84,19 +84,19 @@ fun ColumnScope.ImportSheetContent(model: AppViewModel, project: Project, sessio
             ) { ReviewBody(model, session, stage) }
             ReviewActions(model, session, stage)
         }
-        is ImportStage.Working -> Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        is ImportStage.Working -> Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StepTracker(com.zipship.app.model.ImportSteps.forProgress(stage.step))
             LoadingBar(stage.step)
             Text("Keep ZipShip open until this finishes.")
         }
         is ImportStage.Blocked -> Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StepTracker(1, problem = true)
             BlockedView(model.imports, session, stage)
         }
-        is ImportStage.Failed -> Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        is ImportStage.Failed -> Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stage.message, color = MaterialTheme.colorScheme.error)
             OutlinedButton(onClick = { model.imports.retry(session) }) { Text("Try again") }
             TextButton(onClick = { model.imports.dismiss(project.id) }) { Text("Cancel import") }

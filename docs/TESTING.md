@@ -1,8 +1,8 @@
-# Testing checklist (0.10.0)
+# Testing checklist (0.11.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.10.0.
+- [ ] The APK installs; Settings shows 0.11.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -56,6 +56,18 @@
 - [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
 - [ ] Export, then import on a clean install: projects return, the token does not.
 - [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+
+## 0.11.0
+- [ ] The history appears instantly when you switch projects, open Settings and come back, or close a pop-up; it does not show placeholders again.
+- [ ] Pull down on the history refreshes it; after a push or undo the new commit appears.
+- [ ] Details starts with the latest build, then the local clone and the project settings.
+- [ ] The Build pop-up shows the banner, the steps with icons (tap one to open it on GitHub), the APK card and the fixed bottom actions.
+- [ ] Install and Delete APK on the APK card work; Delete asks first; "Earlier builds" expands and installs an older APK.
+- [ ] Download again, Check latest commit and Clear downloads work from the bottom bar, also with no build yet.
+- [ ] After tapping Install and returning from Android's installer, ZipShip asks to delete the APK; Keep leaves it and asks again next time you install.
+- [ ] Dark mode has a near-black background with clearly lighter cards and chips; light mode has tinted cards and a deeper accent.
+- [ ] Buttons are about 40 dp high and the spacing is tighter on every screen; nothing is cut off on a small phone.
+- [ ] The installer no longer shows a Play Protect "harmful app" block (not guaranteed).
 
 ## 0.10.0
 - [ ] The project screen shows history on top (scrolls by itself), then Details and Build, the Import row, the repository row and the directory row.

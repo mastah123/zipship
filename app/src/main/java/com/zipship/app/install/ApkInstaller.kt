@@ -28,6 +28,7 @@ object ApkInstaller {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(FileSharing.uri(context, file), "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        InstallTracker.requested(path)
         runCatching { context.startActivity(intent) }
             .onFailure { toast(context, "No installer could open this APK.") }
     }

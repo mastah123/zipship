@@ -61,10 +61,13 @@ fun ProjectPanel(
         if (uri != null) model.pickZip(project.id, uri, mode, preview)
     }
 
-    // Reload the history when this project opens and again after an import finishes.
-    LaunchedEffect(project.id, done) {
-        model.history.open(project.id)
-        if (done && sheet == SheetKind.IMPORT) model.closeSheet()
+    // The history is read once per project, then again only after an import finishes or on pull down.
+    LaunchedEffect(project.id) { model.history.ensure(project.id) }
+    LaunchedEffect(done) {
+        if (done) {
+            model.history.refresh(project.id)
+            if (sheet == SheetKind.IMPORT) model.closeSheet()
+        }
     }
     LaunchedEffect(sheet, session == null) { if (sheet == SheetKind.IMPORT && session == null) model.closeSheet() }
 
@@ -74,19 +77,19 @@ fun ProjectPanel(
     ShowSnackbar(host, model.incoming.error) { model.incoming.clearError() }
     ShowSnackbar(host, (stage as? ImportStage.Done)?.message) { model.imports.dismiss(project.id) }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         CommitList(model, project, host, Modifier.weight(1f))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
                 onClick = { model.showSheet(project.id, SheetKind.DETAILS) },
-                modifier = Modifier.weight(1f).height(52.dp),
+                modifier = Modifier.weight(1f).height(40.dp),
             ) {
                 Icon(Icons.Default.Info, contentDescription = null)
                 Text("DETAILS", Modifier.padding(start = 8.dp))
             }
             FilledTonalButton(
                 onClick = { model.showSheet(project.id, SheetKind.BUILD) },
-                modifier = Modifier.weight(1f).height(52.dp),
+                modifier = Modifier.weight(1f).height(40.dp),
             ) {
                 Icon(status?.icon ?: Icons.Default.Build, contentDescription = status?.description, tint = status?.color ?: androidx.compose.ui.graphics.Color.Unspecified)
                 Text("BUILD", Modifier.padding(start = 8.dp))
@@ -122,7 +125,9 @@ fun ProjectPanel(
                 captureVersion = model.builds::captureVersion,
             )
         }
-        SheetKind.BUILD -> ProjectSheet("Build", sheetHost, model::closeSheet) { BuildSection(model, project, record) }
+        SheetKind.BUILD -> ProjectSheet("Build", sheetHost, model::closeSheet, scrollable = false) {
+            BuildSection(model, project, record)
+        }
         SheetKind.IMPORT -> ProjectSheet(session?.zip?.name ?: "Import", sheetHost, model::closeSheet, scrollable = false) {
             ImportSheetContent(model, project, session)
         }

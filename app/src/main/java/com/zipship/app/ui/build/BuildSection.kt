@@ -3,7 +3,15 @@ package com.zipship.app.ui.build
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
@@ -32,69 +40,56 @@ import com.zipship.app.ui.common.InfoChip
 import com.zipship.app.ui.common.LoadingBar
 import com.zipship.app.ui.common.SectionCard
 
-/** The Build tab: the latest build's status, runs, APKs and actions. */
+/** The Build pop-up: banner, steps and APKs scroll; the actions stay fixed at the bottom. */
 @Composable
-fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
-    val context = LocalContext.current
+fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
     val builds = model.builds
     val busy = builds.isBusy(project.id)
     val canCheck = model.fileAccess && !busy && record?.state?.active != true
-
     var confirmClear by rememberSaveable(project.id) { mutableStateOf(false) }
-    var confirmDelete by rememberSaveable(project.id) { mutableStateOf(false) }
+    var deleting by rememberSaveable(project.id) { mutableStateOf(false) }
     val installed = rememberInstalled(record?.apks.orEmpty())
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         if (record == null) {
             EmptyState(
                 icon = Icons.Default.Build,
                 title = "No build yet",
                 text = "Push a zip, or check the latest commit of the clone.",
-                action = "Check latest commit",
-                actionEnabled = canCheck,
-                onAction = { builds.checkLatest(project) },
             )
         } else {
-            SectionCard("Commit ${record.sha.take(7)}") {
-                val status = ProjectStatus.of(record, false)
-                if (status != null) {
-                    InfoChip(status.label, status.icon, status.color)
-                } else {
-                    InfoChip(label(record.state).replaceFirstChar { it.uppercase() }, Icons.Default.Info)
-                }
-                if (record.state.active) LoadingBar(label(record.state).replaceFirstChar { it.uppercase() } + "…")
-                record.runs.forEach { run ->
-                    TextButton(
-                        onClick = {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(run.url))) }
-                        },
-                        enabled = run.url.startsWith("https://"),
-                    ) { Text("${run.name}: ${run.conclusion ?: run.status} ↗") }
-                }
-                record.note?.let { Text(it) }
-                if (record.state == BuildState.FAILED) FailureView(model, record, busy)
-                ApkList(record.apks)
-                if (installed) {
-                    InfoChip("Already installed", Icons.Default.CheckCircle)
-                    OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { ButtonLabel(Icons.Default.Delete, "Delete APK") }
-                }
-                ApkHistoryList(project.id, record.apks)
-                if (record.state == BuildState.PASSED) {
-                    OutlinedButton(onClick = { builds.redownload(record) }) { ButtonLabel(Icons.Default.Refresh, "Download again") }
-                }
-                if (record.downloadPending) {
-                    Button(onClick = { builds.downloadNow(record) }) { Text("Download now") }
-                }
-                if (record.state == BuildState.STOPPED || record.state == BuildState.NO_RUN) {
-                    Button(onClick = { builds.resume(record) }) { Text("Check again") }
-                }
-                OutlinedButton(onClick = { builds.checkLatest(project) }, enabled = canCheck) { ButtonLabel(Icons.Default.Refresh, "Check latest commit") }
+            BuildBanner(record)
+            if (record.state.active) LoadingBar(sentence(record.state) + "…")
+            record.note?.let { Text(it) }
+            if (record.state == BuildState.FAILED) FailureView(model, record, busy)
+            RunTimeline(record)
+            record.apks.forEach { path -> ApkCard(record, path, installed, busy) { deleting = true } }
+            if (record.downloadPending) {
+                Button(onClick = { builds.downloadNow(record) }) { Text("Download now") }
             }
+            if (record.state == BuildState.STOPPED || record.state == BuildState.NO_RUN) {
+                Button(onClick = { builds.resume(record) }) { Text("Check again") }
+            }
+            ApkHistoryList(project.id, record.apks)
         }
-        OutlinedButton(
-            onClick = { confirmClear = true },
-            enabled = !busy && record?.state?.active != true,
-        ) { ButtonLabel(Icons.Default.Delete, "Clear downloads") }
+    }
+
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (record?.state == BuildState.PASSED) {
+            OutlinedButton(onClick = { builds.redownload(record) }) { ButtonLabel(Icons.Default.Refresh, "Download again") }
+        }
+        OutlinedButton(onClick = { builds.checkLatest(project) }, enabled = canCheck) {
+            ButtonLabel(Icons.Default.Refresh, "Check latest commit")
+        }
+        OutlinedButton(onClick = { confirmClear = true }, enabled = !busy && record?.state?.active != true) {
+            ButtonLabel(Icons.Default.Delete, "Clear downloads")
+        }
     }
 
     if (confirmClear) {
@@ -107,23 +102,23 @@ fun BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
             onDismiss = { confirmClear = false },
         )
     }
-    if (confirmDelete && record != null) {
+    if (deleting && record != null) {
         ConfirmDialog(
             title = "Delete the APK?",
             text = "The downloaded APK is removed from this phone. Use Download again to get it back.",
             action = "Delete",
-            onConfirm = { confirmDelete = false; builds.deleteApk(record) },
-            onDismiss = { confirmDelete = false },
+            onConfirm = { deleting = false; builds.deleteApk(record) },
+            onDismiss = { deleting = false },
         )
     }
 }
 
-private fun label(state: BuildState) = when (state) {
-    BuildState.WAITING -> "waiting for GitHub"
-    BuildState.RUNNING -> "running"
-    BuildState.DOWNLOADING -> "downloading"
-    BuildState.PASSED -> "passed"
-    BuildState.FAILED -> "failed"
-    BuildState.NO_RUN -> "no run"
-    BuildState.STOPPED -> "not watching"
+internal fun sentence(state: BuildState) = when (state) {
+    BuildState.WAITING -> "Waiting for GitHub"
+    BuildState.RUNNING -> "Building"
+    BuildState.DOWNLOADING -> "Downloading"
+    BuildState.PASSED -> "Build passed"
+    BuildState.FAILED -> "Build failed"
+    BuildState.NO_RUN -> "No build found"
+    BuildState.STOPPED -> "Not watching"
 }

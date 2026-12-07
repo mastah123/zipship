@@ -14,6 +14,8 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -45,16 +47,17 @@ private val Added = Color(0xFF4CAF7D)
 private val Removed = Color(0xFFE5737F)
 
 /** The project's commits, newest first, in a list that scrolls on its own. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, modifier: Modifier = Modifier) {
     val history = model.history
     val results by BuildHub.results.collectAsStateWithLifecycle()
     var undoing by remember { mutableStateOf<CommitEntry?>(null) }
-    val entries = history.entries
+    val entries = history.entries(project.id)
 
     ShowSnackbar(host, history.message) { history.clearMessage() }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (history.busy) LoadingBar(history.step.ifBlank { "Working…" })
         when {
             entries == null -> SkeletonList(4)
@@ -65,7 +68,12 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                     text = "Commits you push from ZipShip appear here.",
                 )
             }
-            else -> LazyColumn(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> PullToRefreshBox(
+                isRefreshing = history.refreshing,
+                onRefresh = { history.refresh(project.id) },
+                modifier = Modifier.weight(1f).fillMaxSize(),
+            ) {
+                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
                     CommitCard(
                         entry = entry,
@@ -76,6 +84,7 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                         onPush = { history.push(project) },
                         onCheck = { history.check(project, entry.id) },
                     )
+                }
                 }
             }
         }
@@ -118,7 +127,7 @@ private fun CommitCard(
     }
     val content: @Composable () -> Unit = {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

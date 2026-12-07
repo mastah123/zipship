@@ -2,6 +2,7 @@ package com.zipship.app.ui
 
 import com.zipship.app.git.GitIdentity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zipship.app.git.CommitEntry
@@ -27,7 +28,13 @@ class HistoryController(
     private val importActive: (String) -> Boolean,
     private val identity: () -> GitIdentity,
 ) {
-    var entries by mutableStateOf<List<CommitEntry>?>(null)
+    private val cache = mutableStateMapOf<String, List<CommitEntry>>()
+
+    /** The last list read for this project, or null before the first load. */
+    fun entries(projectId: String): List<CommitEntry>? = cache[projectId]
+
+    /** True while a background refresh is running. The old list stays visible. */
+    var refreshing by mutableStateOf(false)
         private set
     var busy by mutableStateOf(false)
         private set
@@ -40,14 +47,31 @@ class HistoryController(
         message = null
     }
 
-    fun open(projectId: String) {
-        entries = null
-        message = null
+    /** Loads the list the first time a project is shown. Later visits reuse the remembered list. */
+    fun ensure(projectId: String) {
+        if (cache[projectId] == null) refresh(projectId)
+    }
+
+    /** Reads the commits again without clearing the list that is showing. */
+    fun refresh(projectId: String) {
+        if (refreshing) return
         val target = project(projectId) ?: return
-        act {
-            step = "Loading history…"
-            entries = read(target)
+        refreshing = true
+        scope.launch {
+            try {
+                cache[projectId] = read(target)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message = ErrorText.describe(e, token())
+            } finally {
+                refreshing = false
+            }
         }
+    }
+
+    fun forget(projectId: String) {
+        cache.remove(projectId)
     }
 
     fun check(target: Project, sha: String) = watch(target, sha)
@@ -83,7 +107,7 @@ class HistoryController(
         } catch (e: Exception) {
             message = "Saved on this phone but not pushed: ${ErrorText.describe(e, token())}"
         }
-        entries = read(target)
+        cache[target.id] = read(target)
     }
 
     private suspend fun read(target: Project) = io { HistoryReader.read(File(target.folder), target.branch) }

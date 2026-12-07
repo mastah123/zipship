@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-08
+
+### Changed
+- The commit history is remembered per project: it shows instantly when you return and refreshes in the background after a push, undo or import, or when you pull down on the list.
+- Details shows the latest build first.
+- The Build pop-up is redesigned: a status banner with commit, version and time; the workflow runs as steps with icons; an APK card with size, version, Install and Delete APK; earlier builds in a collapsed row; and Download again, Check latest commit and Clear downloads fixed at the bottom.
+- Darker, higher-contrast colors in dark mode and crisper contrast in light mode, still based on your wallpaper.
+- Compact layout everywhere: smaller buttons, tighter gaps and padding.
+- After you tap Install and come back from Android's installer, ZipShip asks whether to delete the APK.
+
+### Removed
+- The QUERY_ALL_PACKAGES permission, which Google Play Protect may have disliked. "Already installed" and the installed version are now shown only for ZipShip itself.
+
 ## [0.10.0] - 2026-12-08
 
 ### Changed
