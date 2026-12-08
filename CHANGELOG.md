@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.15.0] - 2026-12-08
+
+### Changed
+- Every card in Settings follows the Permissions style: an icon, a title, a muted description and one action at the right. This covers GitHub token, Downloads, App lock and Backup, and the token guide and notes use the same small type.
+- The theme is switched with a sun or moon button at the right of the Settings header. One tap switches between light and dark. The Appearance card and the System option are gone; until your first tap the app still follows the phone's current mode.
+
 ## [0.14.0] - 2026-12-08
 
 ### Changed

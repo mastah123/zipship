@@ -1,8 +1,8 @@
-# Testing checklist (0.14.0)
+# Testing checklist (0.15.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.14.0.
+- [ ] The APK installs; Settings shows 0.15.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -166,3 +166,11 @@
 - [ ] A plain tap still switches tabs, and tapping the active tab opens a menu with pin, close and edit only.
 - [ ] The arrow at the right of each Build step is thick and opens the run on GitHub; the Open build icon in Details opens the Build pop-up.
 - [ ] Labels in Details are bigger and bold.
+
+## 0.15.0
+- [ ] Permissions, GitHub token, Downloads, App lock and Backup all use the same row look: icon, title, muted description, action at the right; fonts match across them.
+- [ ] The token row shows "Token saved" with expiry (red when soon) or "No token yet"; Remove asks first; Check and save and Test still work.
+- [ ] The Downloads and App lock switches toggle by tapping anywhere on the row.
+- [ ] Backup: Export saves a file; Import restores one; messages show under the rows.
+- [ ] The Settings header has a sun/moon button; tapping it switches light and dark at once, and the choice stays after restarting. There is no Appearance card.
+- [ ] On a fresh install (or cleared data) the app starts in the phone's mode until the first tap.

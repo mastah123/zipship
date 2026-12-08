@@ -81,25 +81,13 @@ fun PermissionsCard(model: AppViewModel) {
 
 @Composable
 private fun PermissionRow(title: String, allowed: Boolean, hint: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    SettingRow(
+        icon = if (allowed) Icons.Default.CheckCircle else Icons.Default.Warning,
+        title = title,
+        text = if (allowed) "Allowed" else hint,
+        tint = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+        description = if (allowed) "Allowed" else "Not allowed",
     ) {
-        Icon(
-            if (allowed) Icons.Default.CheckCircle else Icons.Default.Warning,
-            contentDescription = if (allowed) "Allowed" else "Not allowed",
-            tint = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(24.dp),
-        )
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                if (allowed) "Allowed" else hint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         if (allowed) TextButton(onClick = onClick) { Text("Manage") } else Button(onClick = onClick) { Text("Allow") }
     }
 }

@@ -1,16 +1,16 @@
 package com.zipship.app.ui.settings
 
-import com.zipship.app.ui.common.LoadingBar
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
 import com.zipship.app.ui.AppViewModel
+import com.zipship.app.ui.common.LoadingBar
 import com.zipship.app.ui.common.SectionCard
 
 @Composable
@@ -22,12 +22,17 @@ fun BackupCard(model: AppViewModel) {
         if (uri != null) model.backup.importFrom(uri)
     }
     SectionCard("Backup") {
-        Text("Saves your projects and their settings. Your GitHub token is never included.")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { exporter.launch("zipship-backup.json") }) { Text("Export") }
-            OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Import") }
-        }
+        SettingRow(
+            icon = Icons.AutoMirrored.Filled.Send,
+            title = "Back up projects",
+            text = "Saves your projects and their settings. Your GitHub token is never included.",
+        ) { Button(onClick = { exporter.launch("zipship-backup.json") }) { Text("Export") } }
+        SettingRow(
+            icon = Icons.Default.Refresh,
+            title = "Restore from a backup",
+            text = "Adds the projects from a backup file to the ones you have.",
+        ) { OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Import") } }
         if (model.backup.busy) LoadingBar("Working…")
-        model.backup.message?.let { Text(it) }
+        model.backup.message?.let { SettingNote(it) }
     }
 }

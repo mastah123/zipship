@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -34,21 +38,21 @@ fun TokenCard(model: AppViewModel) {
     var confirmRemove by remember { mutableStateOf(false) }
 
     SectionCard("GitHub token") {
-        Text(
-            if (tokens.saved) "✓ Saved and encrypted on this phone."
-            else "A fine-grained token lets ZipShip push to your repositories and read builds.",
-        )
-        if (tokens.saved) {
-            val expiresAt = tokens.expiresAt
-            val now = System.currentTimeMillis()
-            if (expiresAt == 0L) {
-                Text("No expiry date reported.")
-            } else {
-                Text(
-                    TokenExpiry.describe(expiresAt, now),
-                    color = if (TokenExpiry.isSoon(expiresAt, now)) MaterialTheme.colorScheme.error else Color.Unspecified,
-                )
-            }
+        val expiresAt = tokens.expiresAt
+        val now = System.currentTimeMillis()
+        val soon = tokens.saved && expiresAt != 0L && TokenExpiry.isSoon(expiresAt, now)
+        SettingRow(
+            icon = if (tokens.saved) Icons.Default.CheckCircle else Icons.Default.Warning,
+            title = if (tokens.saved) "Token saved" else "No token yet",
+            text = when {
+                !tokens.saved -> "A fine-grained token lets ZipShip push to your repositories and read builds."
+                expiresAt == 0L -> "Saved and encrypted on this phone. No expiry date reported."
+                else -> "Saved and encrypted on this phone. " + TokenExpiry.describe(expiresAt, now)
+            },
+            tint = if (!tokens.saved || soon) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            description = if (tokens.saved) "Saved" else "Missing",
+        ) {
+            if (tokens.saved) TextButton(onClick = { confirmRemove = true }, enabled = !tokens.busy) { Text("Remove") }
         }
         TokenGuide(saved = tokens.saved)
         OutlinedTextField(
@@ -61,15 +65,14 @@ fun TokenCard(model: AppViewModel) {
             modifier = Modifier.fillMaxWidth(),
         )
         if (tokens.busy) LoadingBar("Checking token…")
-        tokens.message?.let { Text(it) }
-        tokens.identity?.let { Text("Commits are made as ${it.name} <${it.email}>") }
+        tokens.message?.let { SettingNote(it) }
+        tokens.identity?.let { SettingNote("Commits are made as ${it.name} <${it.email}>") }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { tokens.save(input); input = "" }, enabled = !tokens.busy && input.isNotBlank()) {
                 Text("Check and save")
             }
             if (tokens.saved) {
-                TextButton(onClick = model::checkSavedToken, enabled = !tokens.busy) { Text("Test") }
-                TextButton(onClick = { confirmRemove = true }, enabled = !tokens.busy) { Text("Remove") }
+                OutlinedButton(onClick = model::checkSavedToken, enabled = !tokens.busy) { Text("Test") }
             }
         }
     }

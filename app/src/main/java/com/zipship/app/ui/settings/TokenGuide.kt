@@ -38,9 +38,9 @@ fun TokenGuide(saved: Boolean) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { openLink(context, TokenGuideText.SIGNUP_URL) }) { Text("No account yet? Create one") }
         Button(onClick = { openLink(context, TokenGuideText.TOKEN_URL) }) { Text("Open the token page") }
-        TokenGuideText.steps.forEachIndexed { index, step -> Text("${index + 1}. $step") }
+        TokenGuideText.steps.forEachIndexed { index, step -> SettingNote("${index + 1}. $step") }
         Text("Permissions to set", style = MaterialTheme.typography.titleSmall)
-        TokenGuideText.permissions.forEach { (name, access) -> Text("• $name: $access") }
+        TokenGuideText.permissions.forEach { (name, access) -> SettingNote("• $name: $access") }
         OutlinedButton(onClick = { copy(context, TokenGuideText.copyText()) }) {
             ButtonLabel(Icons.Default.Check, "Copy permission list")
         }
