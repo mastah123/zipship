@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-08
+
+### Added
+- A sort button beside + in Projects: Name A to Z or Recently used. Pinned projects stay on top, and the choice is remembered.
+
+### Changed
+- The commit history is saved on the phone. It shows instantly, even after restarting the app, and then updates quietly. When the app opens it also loads the history of every tab in Active.
+- The Active screen no longer has a title bar, so the tabs sit at the top.
+- Details is redesigned as rounded cards with icons. Open build, Refresh and Edit are icon buttons at the right of their card's label, and values are shown under small labels.
+- The Build 3-dot menu now opens right below the dots.
+
 ## [0.12.0] - 2026-12-08
 
 ### Added

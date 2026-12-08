@@ -3,18 +3,18 @@ package com.zipship.app.ui.projects
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import com.zipship.app.install.ApkVersion
 import com.zipship.app.install.VersionCompare
 import com.zipship.app.ui.build.rememberInstalledVersion
-import com.zipship.app.ui.common.ButtonLabel
 import java.text.DateFormat
 import java.util.Date
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,7 +31,6 @@ import com.zipship.app.model.Project
 import com.zipship.app.model.SettingsSummary
 import com.zipship.app.ui.build.ProjectStatus
 import com.zipship.app.ui.common.InfoChip
-import com.zipship.app.ui.common.SectionCard
 import com.zipship.app.ui.common.SkeletonLines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -54,9 +53,14 @@ fun DetailsSection(
         value = null
         if (fileAccess) value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionCard("Latest build") {
-            val chip = ProjectStatus.of(record, false)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val chip = ProjectStatus.of(record, false)
+        DetailCard(
+            title = "Latest build",
+            icon = chip?.icon ?: Icons.Default.Build,
+            iconTint = chip?.color ?: MaterialTheme.colorScheme.primary,
+            actions = { CardAction(Icons.Default.Build, "Open build", onClick = onOpenBuild) },
+        ) {
             if (record == null) {
                 Text("No build yet.")
             } else {
@@ -64,45 +68,48 @@ fun DetailsSection(
                 val date = remember(record.startedAt) {
                     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(record.startedAt))
                 }
-                Text("Commit ${record.sha.take(7)} · $date")
+                DetailRow("Commit", "${record.sha.take(7)} · $date")
                 if (record.packageName != null) {
                     val version = ApkVersion(record.packageName, record.versionName, record.versionCode)
-                    Text("Version ${version.label}", style = MaterialTheme.typography.titleMedium)
+                    DetailRow("Version", version.label)
                     // Android only lets ZipShip see its own installation, not other apps.
                     val installed = rememberInstalledVersion(record.packageName)
                     if (installed != null) {
-                        Text("Installed ${installed.label} · ${VersionCompare.relation(installed.code, record.versionCode)}")
+                        DetailRow("Installed", "${installed.label} · ${VersionCompare.relation(installed.code, record.versionCode)}")
                     }
                 } else {
-                    Text("The version appears once the build's APK has been downloaded.")
+                    Text("The version appears once the build's APK has been downloaded.", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Button(onClick = onOpenBuild) { Text("Open Build tab") }
         }
-        SectionCard("Local clone") {
-            Text(project.repoUrl)
-            Text("Branch: ${project.branch}")
-            Text("Folder: ${project.folder}")
+        DetailCard(
+            title = "Local clone",
+            icon = Icons.Default.Info,
+            actions = { CardAction(Icons.Default.Refresh, "Refresh", enabled = fileAccess && status != null) { refresh++ } },
+        ) {
+            DetailRow("Repository", project.repoUrl)
+            DetailRow("Branch", project.branch)
+            DetailRow("Folder", project.folder)
             val result = status
             when {
                 !fileAccess -> Text("Allow All files access in Settings to read this folder.")
                 result == null -> SkeletonLines(3)
                 else -> result.fold(
                     onSuccess = {
-                        Text("Current branch: ${it.branch}")
-                        Text("Last commit: ${it.lastCommit ?: "none yet"}")
-                        Text("Uncommitted files: ${it.changedFiles}")
+                        DetailRow("Current branch", it.branch)
+                        DetailRow("Last commit", it.lastCommit ?: "none yet")
+                        DetailRow("Uncommitted files", it.changedFiles.toString())
                     },
                     onFailure = { Text(ErrorText.describe(it, null)) },
                 )
             }
-            OutlinedButton(onClick = { refresh++ }, enabled = fileAccess && status != null) {
-                ButtonLabel(Icons.Default.Refresh, "Refresh")
-            }
         }
-        SectionCard("Project settings") {
-            SettingsSummary.lines(project.settings).forEach { (label, value) -> Text("$label: $value") }
-            OutlinedButton(onClick = onEdit, enabled = canEdit) { ButtonLabel(Icons.Default.Edit, "Edit project") }
+        DetailCard(
+            title = "Project settings",
+            icon = Icons.Default.Settings,
+            actions = { CardAction(Icons.Default.Edit, "Edit project", enabled = canEdit, onClick = onEdit) },
+        ) {
+            SettingsSummary.lines(project.settings).forEach { (label, value) -> DetailRow(label, value) }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.zipship.app.data
 
+import com.zipship.app.model.ProjectSort
 import com.zipship.app.model.ThemeMode
 import com.zipship.app.git.GitIdentity
 import android.content.Context
@@ -22,6 +23,15 @@ class AppStore(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.fromName(prefs.getString(KEY_THEME, null))
         set(value) = prefs.edit().putString(KEY_THEME, value.name).apply()
+
+    var projectSort: ProjectSort
+        get() = ProjectSort.fromName(prefs.getString(KEY_SORT, null))
+        set(value) = prefs.edit().putString(KEY_SORT, value.name).apply()
+
+    /** When each project was last opened, in epoch milliseconds, for the Recently used sort. */
+    var openedAt: Map<String, Long>
+        get() = ProjectSort.decodeOpened(prefs.getString(KEY_OPENED, null))
+        set(value) = prefs.edit().putString(KEY_OPENED, ProjectSort.encodeOpened(value)).apply()
 
     val hasIdentity: Boolean get() = prefs.contains(KEY_AUTHOR_EMAIL)
 
@@ -62,6 +72,8 @@ class AppStore(context: Context) {
         const val KEY_LIBRARY = "library"
         const val KEY_SETUP = "setupDone"
         const val KEY_MOBILE = "downloadOnMobile"
+        const val KEY_SORT = "projectSort"
+        const val KEY_OPENED = "openedAt"
         const val KEY_THEME = "themeMode"
         const val KEY_LOCK = "lockEnabled"
         const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"

@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -52,12 +53,10 @@ fun HomeScreen(model: AppViewModel) {
                 .toSet()
         }
     }
+    LaunchedEffect(library.openIds, model.fileAccess) {
+        if (model.fileAccess) library.openProjects.forEach { model.history.ensure(it.id) }
+    }
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Active") },
-            )
-        },
         bottomBar = { MainNavigation(model) },
         snackbarHost = { SnackbarHost(host) },
     ) { padding ->

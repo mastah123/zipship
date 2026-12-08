@@ -4,6 +4,7 @@ import com.zipship.app.git.GitIdentity
 import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationManagerCompat
@@ -13,7 +14,9 @@ import com.zipship.app.build.BuildHub
 import com.zipship.app.data.AppStore
 import com.zipship.app.data.ProjectLibrary
 import com.zipship.app.data.TokenVault
+import com.zipship.app.data.HistoryStore
 import com.zipship.app.model.CommitMode
+import com.zipship.app.model.ProjectSort
 import com.zipship.app.model.ThemeMode
 import com.zipship.app.share.IncomingZip
 import com.zipship.app.share.ShareTargets
@@ -54,6 +57,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var installApps by mutableStateOf(installAllowed())
         private set
+    var projectSort by mutableStateOf(store.projectSort)
+        private set
+    private val openedAt = mutableStateMapOf<String, Long>().apply { putAll(store.openedAt) }
+    val sortedProjects: List<com.zipship.app.model.Project> get() = projectSort.apply(library.projects, openedAt)
     var themeMode by mutableStateOf(store.themeMode)
         private set
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
@@ -84,6 +91,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, { vault.load() }, { library.find(it) }, builds::check,
         { id -> imports.session(id)?.let { it.stage !is ImportStage.Done } == true },
         { store.identity },
+        HistoryStore(application),
     )
     val lock = LockController(store)
     val backup = BackupController(application, viewModelScope, { library }, { downloadOnMobile }) { merged, mobile ->
@@ -152,6 +160,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun installAllowed() = getApplication<Application>().packageManager.canRequestPackageInstalls()
 
+    fun chooseSort(sort: ProjectSort) {
+        store.projectSort = sort
+        projectSort = sort
+    }
+
     fun chooseTheme(mode: ThemeMode) {
         store.themeMode = mode
         themeMode = mode
@@ -166,6 +179,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         NotificationManagerCompat.from(getApplication<Application>()).areNotificationsEnabled()
 
     fun update(next: ProjectLibrary) {
+        next.activeId?.takeIf { it != library.activeId }?.let {
+            openedAt[it] = System.currentTimeMillis()
+            store.openedAt = openedAt.toMap()
+        }
         library = next
         store.saveLibrary(next)
         ShareTargets.publish(getApplication(), next)

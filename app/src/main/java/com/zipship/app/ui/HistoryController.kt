@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.zipship.app.data.HistoryStore
 import com.zipship.app.git.CommitEntry
 import com.zipship.app.git.ErrorText
 import com.zipship.app.git.HistoryReader
@@ -27,15 +28,18 @@ class HistoryController(
     private val watch: (Project, String) -> Unit,
     private val importActive: (String) -> Boolean,
     private val identity: () -> GitIdentity,
+    private val store: HistoryStore,
 ) {
     private val cache = mutableStateMapOf<String, List<CommitEntry>>()
 
     /** The last list read for this project, or null before the first load. */
     fun entries(projectId: String): List<CommitEntry>? = cache[projectId]
 
-    /** True while a background refresh is running. The old list stays visible. */
-    var refreshing by mutableStateOf(false)
-        private set
+    private val refreshingIds = mutableStateOf<Set<String>>(emptySet())
+    private val started = HashSet<String>()
+
+    /** True while this project's list is being read again. The old list stays visible. */
+    fun isRefreshing(projectId: String) = projectId in refreshingIds.value
     var busy by mutableStateOf(false)
         private set
     var message by mutableStateOf<String?>(null)
@@ -47,31 +51,43 @@ class HistoryController(
         message = null
     }
 
-    /** Loads the list the first time a project is shown. Later visits reuse the remembered list. */
+    /**
+     * Shows the list saved on the phone straight away, then reads the commits quietly once per app start.
+     * Safe to call again; it does nothing after the first time.
+     */
     fun ensure(projectId: String) {
-        if (cache[projectId] == null) refresh(projectId)
+        if (cache[projectId] == null) store.load(projectId)?.let { cache[projectId] = it }
+        if (started.add(projectId)) refresh(projectId, silent = true)
     }
 
     /** Reads the commits again without clearing the list that is showing. */
-    fun refresh(projectId: String) {
-        if (refreshing) return
+    fun refresh(projectId: String, silent: Boolean = false) {
+        if (isRefreshing(projectId)) return
         val target = project(projectId) ?: return
-        refreshing = true
+        refreshingIds.value = refreshingIds.value + projectId
         scope.launch {
             try {
-                cache[projectId] = read(target)
+                setEntries(projectId, read(target))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                message = ErrorText.describe(e, token())
+                started.remove(projectId)
+                if (!silent) message = ErrorText.describe(e, token())
             } finally {
-                refreshing = false
+                refreshingIds.value = refreshingIds.value - projectId
             }
         }
     }
 
     fun forget(projectId: String) {
         cache.remove(projectId)
+        started.remove(projectId)
+        store.delete(projectId)
+    }
+
+    private fun setEntries(projectId: String, entries: List<CommitEntry>) {
+        cache[projectId] = entries
+        store.save(projectId, entries)
     }
 
     fun check(target: Project, sha: String) = watch(target, sha)
@@ -107,7 +123,7 @@ class HistoryController(
         } catch (e: Exception) {
             message = "Saved on this phone but not pushed: ${ErrorText.describe(e, token())}"
         }
-        cache[target.id] = read(target)
+        setEntries(target.id, read(target))
     }
 
     private suspend fun read(target: Project) = io { HistoryReader.read(File(target.folder), target.branch) }

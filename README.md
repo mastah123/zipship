@@ -2,14 +2,14 @@
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.12.0 · **Requires:** Android 11+
+**Version:** 0.13.0 · **Requires:** Android 11+
 
 ## Features
 
 - Guided first-run setup, a token guide with expiry reminders, and an encrypted GitHub token
-- Bottom navigation: Projects (all repositories), Active (open project tabs) and Settings
+- Bottom navigation: Projects (all repositories, sortable), Active (open project tabs) and Settings
 - Editor-style project tabs with build status icons; pin, reorder, close and edit from the tab menu
-- Project screen with a cached commit history, Details and Build pop-ups, an Import row, the repository and the folder
+- Project screen with a commit history saved on the phone (instant, then updated quietly), Details and Build pop-ups, an Import row, the repository and the folder
 - Zip input from share (including direct project targets), "Open with" or a file picker, with project auto-detection
 - Validated clean extraction with an editable keep list; ignored files are never touched
 - Manual review with diffs, Auto with a 5-second cancel, and a preview-only mode

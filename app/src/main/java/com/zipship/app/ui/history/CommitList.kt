@@ -69,7 +69,7 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                 )
             }
             else -> PullToRefreshBox(
-                isRefreshing = history.refreshing,
+                isRefreshing = history.isRefreshing(project.id),
                 onRefresh = { history.refresh(project.id) },
                 modifier = Modifier.weight(1f).fillMaxSize(),
             ) {

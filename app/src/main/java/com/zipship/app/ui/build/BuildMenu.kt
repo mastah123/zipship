@@ -1,5 +1,6 @@
 package com.zipship.app.ui.build
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -15,7 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
-/** The vertical 3-dot menu of the Build pop-up. Download again only shows after a passed build. */
+/** The vertical 3-dot menu of the Build pop-up; it opens right below the dots. Download again only shows after a passed build. */
 @Composable
 fun BuildMenu(
     canRedownload: Boolean,
@@ -26,26 +27,28 @@ fun BuildMenu(
     onClear: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, contentDescription = "Build actions") }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        if (canRedownload) {
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, contentDescription = "Build actions") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (canRedownload) {
+                DropdownMenuItem(
+                    text = { Text("Download again") },
+                    leadingIcon = { Icon(Icons.Default.Refresh, null) },
+                    onClick = { open = false; onRedownload() },
+                )
+            }
             DropdownMenuItem(
-                text = { Text("Download again") },
+                text = { Text("Check latest commit") },
                 leadingIcon = { Icon(Icons.Default.Refresh, null) },
-                onClick = { open = false; onRedownload() },
+                enabled = canCheck,
+                onClick = { open = false; onCheck() },
+            )
+            DropdownMenuItem(
+                text = { Text("Clear downloads") },
+                leadingIcon = { Icon(Icons.Default.Delete, null) },
+                enabled = canClear,
+                onClick = { open = false; onClear() },
             )
         }
-        DropdownMenuItem(
-            text = { Text("Check latest commit") },
-            leadingIcon = { Icon(Icons.Default.Refresh, null) },
-            enabled = canCheck,
-            onClick = { open = false; onCheck() },
-        )
-        DropdownMenuItem(
-            text = { Text("Clear downloads") },
-            leadingIcon = { Icon(Icons.Default.Delete, null) },
-            enabled = canClear,
-            onClick = { open = false; onClear() },
-        )
     }
 }

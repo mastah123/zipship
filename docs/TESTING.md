@@ -1,8 +1,8 @@
-# Testing checklist (0.12.0)
+# Testing checklist (0.13.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.12.0.
+- [ ] The APK installs; Settings shows 0.13.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -147,3 +147,12 @@
 - [ ] Tapping the active tab opens its menu (pin, move, close, edit); tapping another tab switches.
 - [ ] Details and Build buttons are rounded rectangles.
 - [ ] In the Build pop-up the 3-dot menu offers Download again (only after a passed build), Check latest commit and Clear downloads; each works, also with no build yet; the bottom bar is gone.
+
+## 0.13.0
+- [ ] Open a project, close the app completely and open it again: the history list shows at once (no placeholders), then updates quietly.
+- [ ] With several tabs open in Active, switching to each one shows its history immediately after the app starts.
+- [ ] Removing a project and adding it again starts with an empty history, not the old one.
+- [ ] The Active screen has no title bar and the tabs start right below the status bar.
+- [ ] Details shows three rounded cards. Build has an Open build icon button that opens the Build pop-up; Local clone has Refresh; Project settings has Edit (disabled while an import runs).
+- [ ] Projects has a sort button beside +; Name A to Z and Recently used reorder the list, pinned projects stay on top, and the choice survives a restart. Opening a project moves it to the top under Recently used.
+- [ ] The Build 3-dot menu opens right below the dots, not at the top of the screen.

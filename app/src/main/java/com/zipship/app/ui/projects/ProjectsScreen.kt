@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -23,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zipship.app.build.BuildHub
 import com.zipship.app.model.Project
+import com.zipship.app.model.ProjectSort
 import com.zipship.app.model.RepoUrl
 import com.zipship.app.model.TokenExpiry
 import androidx.compose.material3.OutlinedButton
@@ -54,7 +58,7 @@ fun ProjectsScreen(model: AppViewModel) {
     val library = model.library
     val records by BuildHub.records.collectAsStateWithLifecycle()
     var removing by remember { mutableStateOf<Project?>(null) }
-    val projects = library.projects.sortedByDescending { it.pinned }
+    val projects = model.sortedProjects
     val showExpiry = model.tokens.saved && model.tokens.expiresAt > 0 &&
         TokenExpiry.isSoon(model.tokens.expiresAt, System.currentTimeMillis())
 
@@ -63,6 +67,7 @@ fun ProjectsScreen(model: AppViewModel) {
             TopAppBar(
                 title = { Text("Projects") },
                 actions = {
+                    SortMenu(model.projectSort, model::chooseSort)
                     IconButton(onClick = { model.show(Screen.Form(null)) }) {
                         Icon(Icons.Default.Add, contentDescription = "Add project")
                     }
@@ -158,6 +163,27 @@ private fun ProjectRow(
                     DropdownMenuItem(text = { Text("Edit") }, enabled = !busy, onClick = { menu = false; onEdit() })
                     DropdownMenuItem(text = { Text("Remove") }, enabled = !busy, onClick = { menu = false; onRemove() })
                 }
+            }
+        }
+    }
+}
+
+/** The sort chooser beside the + button. */
+@Composable
+private fun SortMenu(current: ProjectSort, onChoose: (ProjectSort) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }) {
+            Text(current.label)
+            Icon(Icons.Default.ArrowDropDown, contentDescription = "Sort projects")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ProjectSort.entries.forEach { sort ->
+                DropdownMenuItem(
+                    text = { Text(sort.label) },
+                    leadingIcon = { if (sort == current) Icon(Icons.Default.Check, contentDescription = "Selected") },
+                    onClick = { open = false; onChoose(sort) },
+                )
             }
         }
     }
