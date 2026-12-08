@@ -1,8 +1,8 @@
-# Testing checklist (0.15.0)
+# Testing checklist (0.16.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.15.0.
+- [ ] The APK installs; Settings shows 0.16.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -174,3 +174,10 @@
 - [ ] Backup: Export saves a file; Import restores one; messages show under the rows.
 - [ ] The Settings header has a sun/moon button; tapping it switches light and dark at once, and the choice stays after restarting. There is no Appearance card.
 - [ ] On a fresh install (or cleared data) the app starts in the phone's mode until the first tap.
+
+## 0.16.0
+- [ ] In the import review each changed file is one thin row: a green Added, amber Changed or red Deleted label, the path (wraps up to two lines), then +N in green and −N in red; tapping opens its diff and the pop-up returns to the review afterwards.
+- [ ] The summary line is colored: added and +lines green, changed amber, deleted and −lines red.
+- [ ] The gaps are small: steps, summary, note, commit message box and the file list sit close together; a long list still scrolls while the zip name row stays on top.
+- [ ] Warnings, "Not overwritten" lines and the commit message note use small type; Preview only mode looks the same.
+- [ ] History rows still show their green ++ and red -- counts.

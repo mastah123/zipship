@@ -45,8 +45,8 @@ import com.zipship.app.ui.common.LoadingBar
 import com.zipship.app.ui.common.ShowSnackbar
 import com.zipship.app.ui.common.SkeletonList
 
-private val Added = Color(0xFF4CAF7D)
-private val Removed = Color(0xFFE5737F)
+private val Added = com.zipship.app.ui.common.DiffColors.Added
+private val Removed = com.zipship.app.ui.common.DiffColors.Removed
 
 /** The project's commits, newest first, in a list that scrolls on its own. */
 @OptIn(ExperimentalMaterial3Api::class)

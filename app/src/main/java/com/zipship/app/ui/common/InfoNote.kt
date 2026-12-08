@@ -11,10 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun InfoNote(text: String) {
+fun InfoNote(text: String, style: TextStyle = MaterialTheme.typography.bodySmall) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         Icon(
             Icons.Default.Info,
@@ -22,7 +23,7 @@ fun InfoNote(text: String) {
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp),
         )
-        Text(text, style = MaterialTheme.typography.bodySmall)
+        Text(text, style = style)
     }
 }
 

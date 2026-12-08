@@ -31,7 +31,7 @@ import com.zipship.app.git.ChangeType
 import com.zipship.app.model.ImportSteps
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.Screen
-import com.zipship.app.ui.common.CommitMessageNote
+import com.zipship.app.ui.common.InfoNote
 import com.zipship.app.ui.common.InfoChip
 
 private const val PAGE = 100
@@ -46,14 +46,18 @@ fun ReviewTop(model: AppViewModel, session: ImportSession, review: ImportStage.R
         mutableStateOf(detected != null && !session.dryRun && review.warnings.isEmpty() && session.countdown == null)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         StepTracker(ImportSteps.REVIEW)
-        if (session.dryRun) Text("Preview only. Nothing was changed and nothing will be pushed.")
-        Text(plan.summary, style = MaterialTheme.typography.titleSmall)
+        if (session.dryRun) Text("Preview only. Nothing was changed and nothing will be pushed.", style = MaterialTheme.typography.bodySmall)
+        Text(plan.coloredSummary(), style = MaterialTheme.typography.bodyMedium)
         if (plan.skipped.isNotEmpty()) {
-            Text("Not overwritten (ignored files already on phone): ${plan.skipped.joinToString()}")
+            Text(
+                "Not overwritten (ignored files already on phone): ${plan.skipped.joinToString()}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        review.warnings.forEach { Text("⚠ $it", color = MaterialTheme.colorScheme.error) }
+        review.warnings.forEach { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         if (!session.dryRun && review.warnings.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().toggleable(session.acknowledged, role = Role.Checkbox) { session.acknowledged = it },
@@ -61,7 +65,7 @@ fun ReviewTop(model: AppViewModel, session: ImportSession, review: ImportStage.R
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Checkbox(checked = session.acknowledged, onCheckedChange = null)
-                Text("I checked these warnings")
+                Text("I checked these warnings", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -86,34 +90,28 @@ fun ReviewBody(model: AppViewModel, session: ImportSession, review: ImportStage.
     var shown by remember(plan) { mutableIntStateOf(PAGE) }
     val detected = plan.suggestedMessage?.takeIf { it.isNotBlank() }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (!session.dryRun) {
             if (detected != null) InfoChip("Commit message detected", Icons.Default.Check)
-            CommitMessageNote()
+            InfoNote(
+                "COMMIT_MESSAGE.txt in the zip is used as the commit message and is never committed.",
+                MaterialTheme.typography.labelMedium,
+            )
             OutlinedTextField(
                 value = session.message,
                 onValueChange = { model.imports.cancelCountdown(session); session.message = it },
                 label = { Text("Commit message") },
                 placeholder = { Text("Describe this update…") },
-                supportingText = { Text("Blank uses the project's default message.") },
-                minLines = 2,
+                supportingText = { Text("Blank uses the project's default message.", style = MaterialTheme.typography.labelSmall) },
+                textStyle = MaterialTheme.typography.bodyMedium,
+                minLines = 1,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
         plan.changes.take(shown).forEach { change ->
-            val mark = when (change.type) {
-                ChangeType.ADDED -> "Added"
-                ChangeType.CHANGED -> "Changed"
-                ChangeType.DELETED -> "Deleted"
-            }
-            TextButton(
-                onClick = {
-                    model.imports.cancelCountdown(session)
-                    model.show(Screen.Diff(session.projectId, change.path))
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("$mark · ${change.path}  +${change.linesAdded} −${change.linesRemoved}", Modifier.fillMaxWidth())
+            ChangeRow(change) {
+                model.imports.cancelCountdown(session)
+                model.show(Screen.Diff(session.projectId, change.path))
             }
         }
         if (plan.changes.size > shown) {

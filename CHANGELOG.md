@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.16.0] - 2026-12-08
+
+### Changed
+- The import review is compact and colored like the history. Each changed file is a thin row with a colored Added, Changed or Deleted label, the path in small type, and +lines in green and −lines in red.
+- The summary line colors its parts: added and +lines in green, changed in amber, deleted and −lines in red.
+- Tighter gaps and smaller type for the summary, the COMMIT_MESSAGE.txt note, the commit message box and the warnings; the step circles are slightly smaller.
+
 ## [0.15.0] - 2026-12-08
 
 ### Changed

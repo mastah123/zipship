@@ -47,11 +47,11 @@ fun StepTracker(current: Int, problem: Boolean = false) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Box(Modifier.size(28.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(24.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
                     val onColor = if (done || active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                     when {
-                        failed -> Icon(Icons.Default.Warning, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onError)
-                        done -> Icon(Icons.Default.Check, null, Modifier.size(16.dp), tint = onColor)
+                        failed -> Icon(Icons.Default.Warning, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onError)
+                        done -> Icon(Icons.Default.Check, null, Modifier.size(14.dp), tint = onColor)
                         else -> Text("${index + 1}", style = MaterialTheme.typography.labelMedium, color = onColor)
                     }
                 }
