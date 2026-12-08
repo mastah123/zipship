@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.17.0] - 2026-12-08
+
+### Changed
+- The app is renamed from ZipShip to ZipSync: the app name, titles, texts, README and docs.
+- The package ID changes from `com.zipship.app` to `com.zipsync.app`. Android treats it as a new app, so it installs next to ZipShip rather than updating it. Settings, projects and the token are not carried over: use Backup > Export in ZipShip and Import in ZipSync (the token is never in a backup, so add it again), then uninstall ZipShip.
+- New app icon: two circular arrows around a zip pull, in the periwinkle accent on near-black, with a themed-icon version and a matching notification icon.
+- The Build pop-up, the Details latest-build card and the Wi-Fi waiting note now show the build size. Before the APK is downloaded it is GitHub's size for the zipped artifact ("about 12.4 MB"); after the download it is the real APK size.
+
 ## [0.16.0] - 2026-12-08
 
 ### Changed

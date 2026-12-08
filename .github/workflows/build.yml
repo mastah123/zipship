@@ -39,9 +39,9 @@ jobs:
       - name: Name APK
         run: |
           version=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
-          cp app/build/outputs/apk/release/app-release.apk "ZipShip-$version.apk"
+          cp app/build/outputs/apk/release/app-release.apk "ZipSync-$version.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: ZipShip-apk
-          path: ZipShip-*.apk
+          name: ZipSync-apk
+          path: ZipSync-*.apk
           if-no-files-found: error

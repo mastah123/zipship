@@ -1,0 +1,145 @@
+package com.zipsync.app.build
+
+import com.zipsync.app.model.ByteSize
+import com.zipsync.app.github.ActionsSource
+import com.zipsync.app.github.GitHubError
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import java.io.File
+import java.io.IOException
+
+/** Follows one commit's workflow runs, then collects either the error log or the artifacts. */
+class BuildWatcher(
+    private val api: ActionsSource,
+    private val filesDir: File,
+    private val canDownload: (BuildRecord) -> Boolean,
+    private val publish: (BuildRecord) -> Unit,
+    private val pause: suspend (Long) -> Unit = { delay(it) },
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    suspend fun watch(start: BuildRecord): BuildRecord {
+        var record = start
+        val began = now()
+        var failures = 0
+        var settled = 0
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            try {
+                val runs = api.runs(record.sha)
+                val state = BuildEvaluator.state(runs, record.requiredAttempts)
+                failures = 0
+                val finished = state == BuildState.PASSED || state == BuildState.FAILED
+                // Look twice before finishing, in case another workflow is still being created.
+                settled = if (finished) settled + 1 else 0
+                if (settled >= 2) {
+                    record = record.copy(runs = runs, note = null)
+                    return if (state == BuildState.FAILED) fail(record) else collect(record)
+                }
+                record = record.copy(state = if (finished) BuildState.RUNNING else state, runs = runs, note = null)
+                publish(record)
+                if (runs.isEmpty() && now() - began > NO_RUN_AFTER) {
+                    return finish(
+                        record.copy(
+                            state = BuildState.NO_RUN,
+                            note = "No workflow started for this commit. Check the workflow's branch and path filters.",
+                        ),
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val permanent = e is GitHubError && e.code in listOf(401, 404)
+                if (permanent || ++failures >= MAX_FAILURES) return stop(record, e)
+                record = record.copy(note = "Connection problem, retrying…")
+                publish(record)
+            }
+            if (now() - began > GIVE_UP_AFTER) return stop(record, IOException("Stopped watching after 60 minutes."))
+            pause(INTERVAL)
+        }
+    }
+
+    private fun fail(record: BuildRecord): BuildRecord {
+        val failure = try {
+            readFailure(record)
+        } catch (e: Exception) {
+            FailureInfo("unknown", null, listOf("Couldn't read the log: ${e.message}"), null)
+        }
+        return finish(record.copy(state = BuildState.FAILED, failure = failure, apks = emptyList()))
+    }
+
+    private fun readFailure(record: BuildRecord): FailureInfo {
+        val run = record.runs.first(BuildEvaluator::failed)
+        val job = api.jobs(run.id).firstOrNull { it.failed }
+            ?: return FailureInfo(run.name, null, listOf("The run ended as \"${run.conclusion}\" without a failed job."), null)
+        val log = File(filesDir, "logs/${record.projectId}.txt")
+        log.parentFile?.mkdirs()
+        api.downloadLog(job.id, log)
+        val lines = log.useLines { LogParser.errorLines(it) }
+        return FailureInfo("${run.name} / ${job.name}", job.failedStep, lines, log.path)
+    }
+
+    private fun collect(record: BuildRecord): BuildRecord {
+        return try {
+            val artifacts = record.runs.flatMap { api.artifacts(it.id) }.filterNot { it.expired }
+            val record = record.copy(sizeBytes = artifacts.sumOf { it.size })
+            when {
+                artifacts.isEmpty() -> finish(record.copy(state = BuildState.PASSED, note = "The build has no artifacts."))
+                !canDownload(record) -> finish(
+                    record.copy(
+                        state = BuildState.PASSED,
+                        downloadPending = true,
+                        note = "Waiting for Wi-Fi (${ByteSize.format(artifacts.sumOf { it.size })}).",
+                    ),
+                )
+                else -> download(record, artifacts)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            stop(record, e)
+        }
+    }
+
+    private fun download(record: BuildRecord, artifacts: List<ArtifactInfo>): BuildRecord {
+        publish(record.copy(state = BuildState.DOWNLOADING, downloadPending = false))
+        val home = File(filesDir, "artifacts/${record.projectId}")
+        val target = File(home, "${record.sha.take(7)}-${record.startedAt}")
+        target.deleteRecursively()
+        target.mkdirs()
+        val apks = try {
+            artifacts.flatMap { artifact ->
+                val zip = File(target, "${artifact.id}.zip")
+                api.downloadArtifact(artifact.id, zip)
+                ArtifactUnpacker.unpack(zip, File(target, artifact.id.toString())).also { zip.delete() }
+            }
+        } catch (e: Exception) {
+            target.deleteRecursively()
+            throw e
+        }
+        ApkHistory.prune(home)
+        return finish(
+            record.copy(
+                state = BuildState.PASSED,
+                downloadPending = false,
+                apks = apks.map { it.path },
+                sizeBytes = apks.sumOf { it.length() }.takeIf { it > 0 } ?: record.sizeBytes,
+                note = if (apks.isEmpty()) "The artifacts contain no APK." else null,
+                prompted = false,
+            ),
+        )
+    }
+
+    private fun stop(record: BuildRecord, error: Exception) =
+        finish(record.copy(state = BuildState.STOPPED, note = error.message ?: error.javaClass.simpleName))
+
+    private fun finish(record: BuildRecord) = record.also(publish)
+
+    private companion object {
+        const val INTERVAL = 10_000L
+        const val NO_RUN_AFTER = 180_000L
+        const val GIVE_UP_AFTER = 3_600_000L
+        const val MAX_FAILURES = 12
+    }
+}

@@ -1,0 +1,54 @@
+package com.zipsync.app.ui.build
+
+import com.zipsync.app.model.ByteSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.zipsync.app.build.BuildRecord
+import com.zipsync.app.install.ApkInstaller
+import com.zipsync.app.ui.common.ButtonLabel
+import com.zipsync.app.ui.common.InfoChip
+import java.io.File
+import java.util.Locale
+
+/** One downloaded APK: name, size and version, with Install and Delete. */
+@Composable
+fun ApkCard(record: BuildRecord, path: String, installed: Boolean, busy: Boolean, onDelete: () -> Unit) {
+    val context = LocalContext.current
+    val file = File(path)
+    val size = ByteSize.format(file.length())
+    val version = if (record.packageName != null && record.versionName != null) " · ${record.versionName} (code ${record.versionCode})" else ""
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column {
+                Text(file.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "$size$version",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = { ApkInstaller.install(context, path) }, modifier = Modifier.weight(1f)) { Text("Install") }
+                OutlinedButton(onClick = onDelete, enabled = !busy) { ButtonLabel(Icons.Default.Delete, "Delete APK") }
+            }
+            if (installed) InfoChip("Already installed", Icons.Default.CheckCircle)
+        }
+    }
+}

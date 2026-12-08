@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ZipShip"
+rootProject.name = "ZipSync"
 include(":app")

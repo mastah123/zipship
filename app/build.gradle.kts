@@ -12,11 +12,11 @@ val version = Properties().apply {
 val keystorePath: String? = System.getenv("SIGNING_KEYSTORE_PATH")
 
 android {
-    namespace = "com.zipship.app"
+    namespace = "com.zipsync.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.zipship.app"
+        applicationId = "com.zipsync.app"
         minSdk = 30
         targetSdk = 35
         versionCode = version.getProperty("VERSION_CODE").toInt()

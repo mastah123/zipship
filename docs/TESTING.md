@@ -1,8 +1,8 @@
-# Testing checklist (0.16.0)
+# Testing checklist (0.17.0)
 
 ## Build
-- [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.16.0.
+- [ ] The workflow passes and uploads `ZipSync-apk`.
+- [ ] The APK installs; Settings shows 0.17.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -37,7 +37,7 @@
 - [ ] The zip is deleted after pushing, or a message says it couldn't be.
 
 ## Builds
-- [ ] After a push the build appears and finishes, also with ZipShip in the background.
+- [ ] After a push the build appears and finishes, also with ZipSync in the background.
 - [ ] Notifications arrive and open the right project.
 - [ ] A broken build shows the job, step and error lines; View, Copy, Share and "Copy error for Claude" work.
 - [ ] "Re-run failed jobs" starts a new attempt.
@@ -64,7 +64,7 @@
 - [ ] The Build pop-up shows the banner, the steps with icons (tap one to open it on GitHub), the APK card and the fixed bottom actions.
 - [ ] Install and Delete APK on the APK card work; Delete asks first; "Earlier builds" expands and installs an older APK.
 - [ ] Download again, Check latest commit and Clear downloads work from the bottom bar, also with no build yet.
-- [ ] After tapping Install and returning from Android's installer, ZipShip asks to delete the APK; Keep leaves it and asks again next time you install.
+- [ ] After tapping Install and returning from Android's installer, ZipSync asks to delete the APK; Keep leaves it and asks again next time you install.
 - [ ] Dark mode has a near-black background with clearly lighter cards and chips; light mode has tinted cards and a deeper accent.
 - [ ] Buttons are about 40 dp high and the spacing is tighter on every screen; nothing is cut off on a small phone.
 - [ ] The installer no longer shows a Play Protect "harmful app" block (not guaranteed).
@@ -95,7 +95,7 @@
 - [ ] This release's zip contains COMMIT_MESSAGE.txt: importing it shows "Commit message detected", asks to commit, and the file is not in the pushed commit.
 
 ## 0.8.0
-- [ ] After installing a build, returning to ZipShip asks "Delete the downloaded APK?"; Delete removes it, Keep leaves it.
+- [ ] After installing a build, returning to ZipSync asks "Delete the downloaded APK?"; Delete removes it, Keep leaves it.
 - [ ] If the app is already installed at that version, the "Ready to install" pop-up is replaced by the delete question.
 - [ ] In the "Ready to install" pop-up, Delete APK asks first and then removes the APK.
 - [ ] Build tab: "Already installed" and Delete APK appear for an installed build; Download again brings the APK back.
@@ -181,3 +181,11 @@
 - [ ] The gaps are small: steps, summary, note, commit message box and the file list sit close together; a long list still scrolls while the zip name row stays on top.
 - [ ] Warnings, "Not overwritten" lines and the commit message note use small type; Preview only mode looks the same.
 - [ ] History rows still show their green ++ and red -- counts.
+
+## 0.17.0
+- [ ] ZipSync installs next to ZipShip (different package ID) and opens; the launcher name is ZipSync and the icon shows two circular arrows with a zip pull on near-black. With themed icons on, the icon follows the wallpaper color.
+- [ ] Settings > Backup > Export in ZipShip, then Import in ZipSync restores the projects; add the token again in ZipSync.
+- [ ] Share a zip to ZipSync: the share target and the direct project targets work.
+- [ ] Notifications show the new small icon and the name ZipSync; the lock prompt says "Unlock ZipSync".
+- [ ] A new build shows its size in the Build banner and in Details > Latest build: "about X MB" before the APK is downloaded, the real size after. The Wi-Fi waiting note shows the size too.
+- [ ] Installing the APK from ZipSync still works (the file provider uses the new ID).

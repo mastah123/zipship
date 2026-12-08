@@ -1,8 +1,8 @@
-# ZipShip
+# ZipSync
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.16.0 · **Requires:** Android 11+
+**Version:** 0.17.0 · **Requires:** Android 11+
 
 ## Features
 
@@ -21,16 +21,16 @@ A personal Android app that takes a full-project zip, commits it to GitHub and f
 - Settings backup and restore (the token is never included)
 
 ## Using it
-1. Share a full-project zip to ZipShip, or choose it from a project tab.
-2. ZipShip checks the zip, pulls from GitHub and compares files. The folder is not changed yet.
+1. Share a full-project zip to ZipSync, or choose it from a project tab.
+2. ZipSync checks the zip, pulls from GitHub and compares files. The folder is not changed yet.
 3. Review, then **Commit & Push**. The zip is deleted after a successful push when Android allows it.
 
 - A single wrapper folder is removed. `COMMIT_MESSAGE.txt` at the root becomes the suggested message and is not committed.
 - Clean extraction deletes tracked files missing from the zip, except the keep list. Ignored files already on the phone are never deleted or overwritten.
-- Pushes are never forced. Commits are made as your GitHub username with GitHub's private no-reply email, taken from the token check. Until then they use `ZipShip <zipship@localhost>`.
-- After a push, ZipShip watches every workflow run for that commit. A downloaded APK shows an install pop-up; Android asks you to confirm.
+- Pushes are never forced. Commits are made as your GitHub username with GitHub's private no-reply email, taken from the token check. Until then they use `ZipSync <zipship@localhost>`.
+- After a push, ZipSync watches every workflow run for that commit. A downloaded APK shows an install pop-up; Android asks you to confirm.
 - The history lists recent commits; tap one for Push, Check build or **Undo**, which adds a commit that reverses the latest one and pushes it; nothing is rewritten or forced.
-- **Auto-detect:** when a zip arrives from the share menu, ZipShip compares its files with each project and highlights a clear match. You still confirm.
+- **Auto-detect:** when a zip arrives from the share menu, ZipSync compares its files with each project and highlights a clear match. You still confirm.
 - **Preview only** shows what an import would change without applying the zip. It may still bring the clone up to date with GitHub first, like any import.
 - Rechecking a commit whose APK is already on the phone shows it without downloading again; **Download again** forces a fresh download.
 - The last 3 downloaded builds are kept. Android refuses to install an older version over a newer one.
@@ -55,7 +55,7 @@ To create your own key in [Termux](https://termux.dev):
 ```sh
 pkg install openjdk-17
 keytool -genkeypair -keystore release.jks -storetype PKCS12 -alias zipship \
-  -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=ZipShip"
+  -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=ZipSync"
 base64 -w0 release.jks
 ```
 
@@ -79,7 +79,7 @@ git push -u origin master
 Set `user.name` and `user.email` with `git config` if asked. At the password prompt, paste a token.
 
 ### 3. Install
-Open **Actions → Build APK**, download the `ZipShip-apk` artifact, unzip it and install the APK.
+Open **Actions → Build APK**, download the `ZipSync-apk` artifact, unzip it and install the APK.
 
 ### 4. Token
 Create a fine-grained token limited to your repositories with **Contents**, **Workflows** and **Actions** set to read and write. Paste it into the app.
@@ -92,7 +92,7 @@ Create a fine-grained token limited to your repositories with **Contents**, **Wo
 - **Biometric:** optional app lock.
 - **Install unknown apps:** open the installer for your own build.
 
-ZipShip sets `core.filemode` and `core.symlinks` to `false` in project clones because phone storage supports neither.
+ZipSync sets `core.filemode` and `core.symlinks` to `false` in project clones because phone storage supports neither.
 
 Projects and the encrypted token stay on the device and are excluded from backups. The app contacts only GitHub.
 
