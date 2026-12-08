@@ -3,25 +3,21 @@ package com.zipship.app.ui.build
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,14 +29,13 @@ import com.zipship.app.build.BuildRecord
 import com.zipship.app.build.BuildState
 import com.zipship.app.model.Project
 import com.zipship.app.ui.AppViewModel
-import com.zipship.app.ui.common.ButtonLabel
 import com.zipship.app.ui.common.ConfirmDialog
 import com.zipship.app.ui.common.EmptyState
 import com.zipship.app.ui.common.InfoChip
 import com.zipship.app.ui.common.LoadingBar
 import com.zipship.app.ui.common.SectionCard
 
-/** The Build pop-up: banner, steps and APKs scroll; the actions stay fixed at the bottom. */
+/** The Build pop-up: banner, steps and APKs scroll; the actions are in the 3-dot menu on top. */
 @Composable
 fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: BuildRecord?) {
     val builds = model.builds
@@ -49,6 +44,18 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
     var confirmClear by rememberSaveable(project.id) { mutableStateOf(false) }
     var deleting by rememberSaveable(project.id) { mutableStateOf(false) }
     val installed = rememberInstalled(record?.apks.orEmpty())
+
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text("Latest build", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        BuildMenu(
+            canRedownload = record?.state == BuildState.PASSED,
+            canCheck = canCheck,
+            canClear = !busy && record?.state?.active != true,
+            onRedownload = { record?.let(builds::redownload) },
+            onCheck = { builds.checkLatest(project) },
+            onClear = { confirmClear = true },
+        )
+    }
 
     Column(
         Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -74,21 +81,6 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
                 Button(onClick = { builds.resume(record) }) { Text("Check again") }
             }
             ApkHistoryList(project.id, record.apks)
-        }
-    }
-
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (record?.state == BuildState.PASSED) {
-            OutlinedButton(onClick = { builds.redownload(record) }) { ButtonLabel(Icons.Default.Refresh, "Download again") }
-        }
-        OutlinedButton(onClick = { builds.checkLatest(project) }, enabled = canCheck) {
-            ButtonLabel(Icons.Default.Refresh, "Check latest commit")
-        }
-        OutlinedButton(onClick = { confirmClear = true }, enabled = !busy && record?.state?.active != true) {
-            ButtonLabel(Icons.Default.Delete, "Clear downloads")
         }
     }
 

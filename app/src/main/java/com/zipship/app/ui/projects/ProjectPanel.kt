@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -83,6 +84,7 @@ fun ProjectPanel(
             FilledTonalButton(
                 onClick = { model.showSheet(project.id, SheetKind.DETAILS) },
                 modifier = Modifier.weight(1f).height(40.dp),
+                shape = MaterialTheme.shapes.medium,
             ) {
                 Icon(Icons.Default.Info, contentDescription = null)
                 Text("DETAILS", Modifier.padding(start = 8.dp))
@@ -90,6 +92,7 @@ fun ProjectPanel(
             FilledTonalButton(
                 onClick = { model.showSheet(project.id, SheetKind.BUILD) },
                 modifier = Modifier.weight(1f).height(40.dp),
+                shape = MaterialTheme.shapes.medium,
             ) {
                 Icon(status?.icon ?: Icons.Default.Build, contentDescription = status?.description, tint = status?.color ?: androidx.compose.ui.graphics.Color.Unspecified)
                 Text("BUILD", Modifier.padding(start = 8.dp))

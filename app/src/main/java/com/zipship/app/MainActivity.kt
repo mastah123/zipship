@@ -1,15 +1,19 @@
 package com.zipship.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.DisposableEffect
 import com.zipship.app.share.IntentReader
 import com.zipship.app.ui.AppRoot
 import com.zipship.app.ui.AppViewModel
 import com.zipship.app.ui.theme.ZipShipTheme
+import com.zipship.app.ui.theme.isDarkTheme
 
 class MainActivity : ComponentActivity() {
     private val model: AppViewModel by viewModels()
@@ -19,7 +23,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !replayed) handle(intent)
-        setContent { ZipShipTheme { AppRoot(model) } }
+        setContent {
+            val dark = isDarkTheme(model.themeMode)
+            DisposableEffect(dark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                    navigationBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                )
+                onDispose {}
+            }
+            ZipShipTheme(model.themeMode) { AppRoot(model) }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

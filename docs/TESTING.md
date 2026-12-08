@@ -1,8 +1,8 @@
-# Testing checklist (0.11.0)
+# Testing checklist (0.12.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.11.0.
+- [ ] The APK installs; Settings shows 0.12.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -138,3 +138,12 @@
 ## Display
 - [ ] Light and dark mode are readable.
 - [ ] Rotation and the keyboard don't hide controls.
+
+## 0.12.0
+- [ ] Settings > Appearance: System, Light and Dark each switch the whole app at once; the choice is kept after restarting; System follows the phone.
+- [ ] With Dark chosen while the phone is in light mode (and the reverse), the status bar and navigation bar icons are still readable.
+- [ ] Dark mode matches the near-black look with the soft blue accent; light mode is a clean light version of it.
+- [ ] Project tabs show the build status icon and the name; the line under the active tab spans exactly its icon and name; a divider runs below the row; many tabs scroll sideways.
+- [ ] Tapping the active tab opens its menu (pin, move, close, edit); tapping another tab switches.
+- [ ] Details and Build buttons are rounded rectangles.
+- [ ] In the Build pop-up the 3-dot menu offers Download again (only after a passed build), Check latest commit and Clear downloads; each works, also with no build yet; the bottom bar is gone.

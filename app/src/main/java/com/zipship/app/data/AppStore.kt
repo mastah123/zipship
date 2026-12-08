@@ -1,5 +1,6 @@
 package com.zipship.app.data
 
+import com.zipship.app.model.ThemeMode
 import com.zipship.app.git.GitIdentity
 import android.content.Context
 
@@ -17,6 +18,10 @@ class AppStore(context: Context) {
     var lockEnabled: Boolean
         get() = prefs.getBoolean(KEY_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK, value).apply()
+
+    var themeMode: ThemeMode
+        get() = ThemeMode.fromName(prefs.getString(KEY_THEME, null))
+        set(value) = prefs.edit().putString(KEY_THEME, value.name).apply()
 
     val hasIdentity: Boolean get() = prefs.contains(KEY_AUTHOR_EMAIL)
 
@@ -57,6 +62,7 @@ class AppStore(context: Context) {
         const val KEY_LIBRARY = "library"
         const val KEY_SETUP = "setupDone"
         const val KEY_MOBILE = "downloadOnMobile"
+        const val KEY_THEME = "themeMode"
         const val KEY_LOCK = "lockEnabled"
         const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"
         const val KEY_TOKEN_EXPIRY_KNOWN = "tokenExpiryKnown"

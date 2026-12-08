@@ -16,6 +16,7 @@ fun SettingsScreen(model: AppViewModel) {
     ) {
         PermissionsCard(model)
         TokenCard(model)
+        AppearanceCard(model)
         DownloadCard(model)
         LockCard(model)
         BackupCard(model)

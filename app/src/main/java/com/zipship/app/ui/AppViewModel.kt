@@ -14,6 +14,7 @@ import com.zipship.app.data.AppStore
 import com.zipship.app.data.ProjectLibrary
 import com.zipship.app.data.TokenVault
 import com.zipship.app.model.CommitMode
+import com.zipship.app.model.ThemeMode
 import com.zipship.app.share.IncomingZip
 import com.zipship.app.share.ShareTargets
 import com.zipship.app.ui.importzip.ImportController
@@ -52,6 +53,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var notifications by mutableStateOf(notificationsAllowed())
         private set
     var installApps by mutableStateOf(installAllowed())
+        private set
+    var themeMode by mutableStateOf(store.themeMode)
         private set
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
         private set
@@ -148,6 +151,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun installAllowed() = getApplication<Application>().packageManager.canRequestPackageInstalls()
+
+    fun chooseTheme(mode: ThemeMode) {
+        store.themeMode = mode
+        themeMode = mode
+    }
 
     fun allowMobileDownloads(allowed: Boolean) {
         store.downloadOnMobile = allowed

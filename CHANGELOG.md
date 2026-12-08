@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-08
+
+### Added
+- Settings > Appearance: choose System, Light or Dark. System follows the phone.
+- The Build pop-up has a vertical 3-dot menu with Download again, Check latest commit and Clear downloads.
+
+### Changed
+- Project tabs look like a code editor's: a build status icon and the project name, with a line under the active tab exactly as wide as its icon and name, and a divider below the row.
+- The Details and Build buttons are rounded rectangles.
+- The app now uses its own colors (near-black surfaces with a soft periwinkle accent, and a matching light version) instead of wallpaper colors.
+- The status and navigation bar icons follow the chosen theme.
+
+### Removed
+- The fixed button bar at the bottom of the Build pop-up (its actions moved into the 3-dot menu).
+
 ## [0.11.0] - 2026-12-08
 
 ### Changed

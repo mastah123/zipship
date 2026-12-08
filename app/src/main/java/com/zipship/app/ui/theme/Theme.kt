@@ -1,50 +1,78 @@
 package com.zipship.app.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalContext
+import com.zipship.app.model.ThemeMode
 
+/** The app's own palette: near-black surfaces with a soft periwinkle accent, and a matching light version. */
 @Composable
-fun ZipShipTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val context = LocalContext.current
-    val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        if (dark) darkColorScheme() else lightColorScheme()
-    }
-    MaterialTheme(colorScheme = if (dark) base.deepDark() else base.crispLight(), content = content)
+fun ZipShipTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+    val dark = mode.isDark(isSystemInDarkTheme())
+    MaterialTheme(colorScheme = if (dark) Palette.dark else Palette.light, content = content)
 }
 
-/** The wallpaper colors, with a near-black background so cards, rows and chips stand out clearly. */
-private fun ColorScheme.deepDark(): ColorScheme = copy(
-    background = lerp(background, Color.Black, 0.65f),
-    surface = lerp(surface, Color.Black, 0.65f),
-    surfaceDim = lerp(surfaceDim, Color.Black, 0.7f),
-    surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = lerp(surfaceContainerLow, Color.Black, 0.4f),
-    secondaryContainer = lerp(secondaryContainer, primary, 0.25f),
-    onSurfaceVariant = lerp(onSurfaceVariant, Color.White, 0.2f),
-    outlineVariant = lerp(outlineVariant, primary, 0.25f),
-)
+@Composable
+fun isDarkTheme(mode: ThemeMode): Boolean = mode.isDark(isSystemInDarkTheme())
 
-/** The wallpaper colors, with a clean background, tinted surfaces and a deeper accent. */
-private fun ColorScheme.crispLight(): ColorScheme = copy(
-    background = lerp(background, Color.White, 0.6f),
-    surface = lerp(surface, Color.White, 0.6f),
-    primary = lerp(primary, Color.Black, 0.18f),
-    surfaceContainerHigh = lerp(surfaceContainerHigh, primary, 0.10f),
-    surfaceContainerHighest = lerp(surfaceContainerHighest, primary, 0.14f),
-    secondaryContainer = lerp(secondaryContainer, primary, 0.18f),
-    onSurfaceVariant = lerp(onSurfaceVariant, Color.Black, 0.3f),
-    outlineVariant = lerp(outlineVariant, primary, 0.3f),
-)
+private object Palette {
+    val dark: ColorScheme = darkColorScheme(
+        primary = Color(0xFFAAB4FF),
+        onPrimary = Color(0xFF14194F),
+        primaryContainer = Color(0xFF2B3470),
+        onPrimaryContainer = Color(0xFFDDE1FF),
+        secondary = Color(0xFFC1C5EC),
+        onSecondary = Color(0xFF2A2E4A),
+        secondaryContainer = Color(0xFF2A2D45),
+        onSecondaryContainer = Color(0xFFDFE0FF),
+        tertiary = Color(0xFFE6B9E0),
+        onTertiary = Color(0xFF45243F),
+        background = Color(0xFF121318),
+        onBackground = Color(0xFFE4E2EA),
+        surface = Color(0xFF121318),
+        onSurface = Color(0xFFE4E2EA),
+        surfaceVariant = Color(0xFF2A2C36),
+        onSurfaceVariant = Color(0xFFC6C7D3),
+        surfaceDim = Color(0xFF0E0F13),
+        surfaceBright = Color(0xFF34363F),
+        surfaceContainerLowest = Color(0xFF0D0E12),
+        surfaceContainerLow = Color(0xFF181A20),
+        surfaceContainer = Color(0xFF1D1F26),
+        surfaceContainerHigh = Color(0xFF252831),
+        surfaceContainerHighest = Color(0xFF2C2F3A),
+        outline = Color(0xFF8F91A0),
+        outlineVariant = Color(0xFF3A3C48),
+    )
+
+    val light: ColorScheme = lightColorScheme(
+        primary = Color(0xFF4755B8),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFDDE1FF),
+        onPrimaryContainer = Color(0xFF00105B),
+        secondary = Color(0xFF5A5D72),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFDFE1F9),
+        onSecondaryContainer = Color(0xFF171B2C),
+        tertiary = Color(0xFF7A4D77),
+        onTertiary = Color.White,
+        background = Color(0xFFFBF8FF),
+        onBackground = Color(0xFF1B1B21),
+        surface = Color(0xFFFBF8FF),
+        onSurface = Color(0xFF1B1B21),
+        surfaceVariant = Color(0xFFE3E1EC),
+        onSurfaceVariant = Color(0xFF45464F),
+        surfaceDim = Color(0xFFDBD9E0),
+        surfaceBright = Color(0xFFFBF8FF),
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = Color(0xFFF5F2FA),
+        surfaceContainer = Color(0xFFEFEDF4),
+        surfaceContainerHigh = Color(0xFFE9E7EF),
+        surfaceContainerHighest = Color(0xFFE3E1E9),
+        outline = Color(0xFF767680),
+        outlineVariant = Color(0xFFC6C5D0),
+    )
+}
