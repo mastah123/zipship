@@ -1,5 +1,6 @@
 package com.zipsync.app.build
 
+import com.zipsync.app.data.AppStore
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
@@ -51,6 +52,7 @@ class BuildWatchService : Service() {
             filesDir = filesDir,
             canDownload = { NetworkPolicy.canDownload(this, it) },
             publish = BuildHub::update,
+            autoRerun = { AppStore(this).autoRerun },
         )
         val job = scope.launch(Dispatchers.IO) {
             val result = watcher.watch(record)

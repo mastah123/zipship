@@ -126,6 +126,7 @@ fun ProjectPanel(
                 canEdit = session?.busy != true,
                 onEdit = { model.closeSheet(); model.show(Screen.Form(project.id)) },
                 onOpenBuild = { model.showSheet(project.id, SheetKind.BUILD) },
+                onPull = { model.history.pullNow(project.id) },
                 captureVersion = model.builds::captureVersion,
             )
         }

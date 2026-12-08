@@ -85,7 +85,7 @@ object ChangePlanner {
             val diff = DiffReader.read(repository, baseTree, tree)
             return ChangePlan(
                 base?.name, tree.name, diff.changes, writes, skipped,
-                head.size, diff.secrets, contents.commitMessage,
+                head.size, diff.secrets, contents.commitMessage, head.keys.toSet(),
             )
         }
     }

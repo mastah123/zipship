@@ -126,6 +126,33 @@ class HistoryController(
         setEntries(target.id, read(target))
     }
 
+    /** Fetches and fast-forwards the clone. Never merges; says plainly when it cannot pull. */
+    suspend fun pullNow(projectId: String): String {
+        val target = project(projectId) ?: return "Project not found."
+        return try {
+            val text = io {
+                val folder = File(target.folder)
+                val before = head(folder)
+                when (val state = Syncer(token()).sync(folder, target.repoUrl, target.branch)) {
+                    SyncState.Ready -> if (head(folder) == before) "Already up to date." else "Pulled the latest commits from GitHub."
+                    is SyncState.Uncommitted -> "Not pulled: ${state.files.size} uncommitted file(s) in this clone."
+                    is SyncState.Unpushed ->
+                        if (state.diverged) "Not pulled: this phone and GitHub both have new commits."
+                        else "Not pulled: this clone has commits that GitHub doesn't have. Push them first."
+                }
+            }
+            refresh(projectId, silent = true)
+            text
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ErrorText.describe(e, token())
+        }
+    }
+
+    private fun head(folder: File): String? =
+        com.zipsync.app.git.GitAccess.open(folder).use { it.repository.resolve("HEAD")?.name }
+
     private suspend fun read(target: Project) = io { HistoryReader.read(File(target.folder), target.branch) }
 
     private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) { block() }

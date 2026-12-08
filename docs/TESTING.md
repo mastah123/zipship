@@ -1,8 +1,8 @@
-# Testing checklist (0.18.0)
+# Testing checklist (0.19.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipSync-apk`.
-- [ ] The APK installs; Settings shows 0.18.0.
+- [ ] The APK installs; Settings shows 0.19.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -194,3 +194,12 @@
 - [ ] In light mode the background is a pale lavender-white; the selected bottom navigation item, chips and the active tab underline are clearly visible in the stronger blue.
 - [ ] Light mode text, descriptions and dividers are readable; build status colors (green, red, amber) still stand out on the light cards.
 - [ ] Dark mode looks the same as before.
+
+## 0.19.0
+- [ ] Import a zip whose version.properties has the same or a lower VERSION_CODE: the review shows a warning and Commit & Push stays disabled until you tick "I checked these warnings".
+- [ ] Import a zip with a higher VERSION_CODE and a new CHANGELOG heading: no version warnings. A zip that changes code but not version.properties or CHANGELOG.md shows both warnings. A project without those files shows none.
+- [ ] Details > Local clone: the Pull latest icon (arrow down onto a line) shows "Already up to date." when nothing is new; after a commit made on another device it shows "Pulled the latest commits from GitHub." and the history updates.
+- [ ] Pull latest with uncommitted files, with unpushed commits, or with both sides changed shows a clear "Not pulled" message and changes nothing.
+- [ ] History: tapping any commit offers Details; the commit screen lists its files with Added, Changed, Deleted labels and counts; tapping a file opens and closes its diff; Back returns to Active.
+- [ ] Settings > Builds and downloads has "Re-run failed builds once". With it on, a build that fails from a network problem is re-run once and the Build pop-up says so; a build with a code error fails normally and is not re-run. With it off, nothing is re-run by itself.
+- [ ] A second failure after the automatic re-run is not re-run again.

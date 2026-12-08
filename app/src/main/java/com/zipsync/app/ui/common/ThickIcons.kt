@@ -59,3 +59,14 @@ val MoonIcon: ImageVector = icon("Moon") {
         fill = SolidColor(Color.Black),
     )
 }
+
+/** An arrow pointing down onto a line ("pull the latest"), drawn with a heavier stroke. */
+val ArrowDownThick: ImageVector = icon("ArrowDownThick") {
+    addPath(
+        pathData = addPathNodes("M12,4 L12,15 M6.5,10 L12,15.5 L17.5,10 M5,20 L19,20"),
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2.6f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    )
+}

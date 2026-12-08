@@ -34,6 +34,7 @@ sealed interface Screen {
     data class Form(val projectId: String?) : Screen
     data class Diff(val projectId: String, val path: String) : Screen
     data class Log(val projectId: String) : Screen
+    data class Commit(val projectId: String, val commitId: String) : Screen
     data object Projects : Screen
 }
 
@@ -62,6 +63,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val openedAt = mutableStateMapOf<String, Long>().apply { putAll(store.openedAt) }
     val sortedProjects: List<com.zipsync.app.model.Project> get() = projectSort.apply(library.projects, openedAt)
     var themeMode by mutableStateOf(store.themeMode)
+        private set
+    var autoRerun by mutableStateOf(store.autoRerun)
         private set
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
         private set
@@ -160,6 +163,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun installAllowed() = getApplication<Application>().packageManager.canRequestPackageInstalls()
 
+    fun chooseAutoRerun(on: Boolean) {
+        store.autoRerun = on
+        autoRerun = on
+    }
+
     fun chooseSort(sort: ProjectSort) {
         store.projectSort = sort
         projectSort = sort
@@ -201,7 +209,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         if (form.busy) return
         screen = when {
-            screen is Screen.Log -> Screen.Home
+            screen is Screen.Log || screen is Screen.Commit -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {
                 if (screen == Screen.PickProject) incoming.discard()

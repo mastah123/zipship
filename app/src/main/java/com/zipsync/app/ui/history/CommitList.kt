@@ -39,6 +39,7 @@ import com.zipsync.app.git.CommitEntry
 import com.zipsync.app.model.Project
 import com.zipsync.app.model.RelativeTime
 import com.zipsync.app.ui.AppViewModel
+import com.zipsync.app.ui.Screen
 import com.zipsync.app.ui.common.ConfirmDialog
 import com.zipsync.app.ui.common.EmptyState
 import com.zipsync.app.ui.common.LoadingBar
@@ -91,6 +92,7 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                         onUndo = { undoing = entry },
                         onPush = { history.push(project) },
                         onCheck = { history.check(project, entry.id) },
+                        onDetails = { model.show(Screen.Commit(project.id, entry.id)) },
                     )
                 }
                 }
@@ -120,11 +122,11 @@ private fun CommitCard(
     onUndo: () -> Unit,
     onPush: () -> Unit,
     onCheck: () -> Unit,
+    onDetails: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     val canPush = isLatest && !entry.pushed
     val canCheck = entry.pushed && result == null
-    val hasActions = canPush || canCheck || isLatest
     val ago = RelativeTime.format(entry.time, System.currentTimeMillis())
     val who = if (entry.author.isBlank()) "Committed" else "${entry.author} committed"
     val status = when {
@@ -168,12 +170,9 @@ private fun CommitCard(
         }
     }
     Box {
-        if (hasActions) {
-            Card(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { content() }
-        } else {
-            Card(Modifier.fillMaxWidth()) { content() }
-        }
+        Card(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { content() }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("Details") }, onClick = { menu = false; onDetails() })
             if (canPush) DropdownMenuItem(text = { Text("Push") }, enabled = !busy, onClick = { menu = false; onPush() })
             if (canCheck) DropdownMenuItem(text = { Text("Check build") }, enabled = !busy, onClick = { menu = false; onCheck() })
             if (isLatest) DropdownMenuItem(text = { Text("Undo…") }, enabled = !busy, onClick = { menu = false; onUndo() })

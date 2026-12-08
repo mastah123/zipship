@@ -57,7 +57,7 @@ fun DiffScreen(model: AppViewModel, projectId: String, path: String) {
 }
 
 @Composable
-private fun DiffLine(line: String) {
+fun DiffLine(line: String) {
     val tint = when {
         line.startsWith("+") -> Color(0x332E9E44)
         line.startsWith("-") -> Color(0x33D93F3F)

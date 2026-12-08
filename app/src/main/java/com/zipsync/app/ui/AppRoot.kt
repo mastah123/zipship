@@ -43,6 +43,7 @@ private fun AppContent(model: AppViewModel) {
         Screen.PickProject -> PickProjectScreen(model)
         is Screen.Diff -> DiffScreen(model, screen.projectId, screen.path)
         is Screen.Log -> LogScreen(model, screen.projectId)
+        is Screen.Commit -> CommitScreen(model, screen.projectId, screen.commitId)
         Screen.Projects -> ProjectsScreen(model)
     }
     InstallPrompt(model)

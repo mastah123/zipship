@@ -42,6 +42,8 @@ data class BuildRecord(
     val versionCode: Long = 0,
     /** What GitHub reports for the artifacts of the build, in bytes. 0 when not known yet. */
     val sizeBytes: Long = 0,
+    /** True once ZipSync has re-run this build by itself, so it never does so twice. */
+    val autoRetried: Boolean = false,
 ) {
     fun sameWatch(other: BuildRecord) = sha == other.sha && startedAt == other.startedAt
 }

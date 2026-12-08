@@ -22,6 +22,8 @@ data class ChangePlan(
     val trackedFiles: Int,
     val secrets: List<String>,
     val suggestedMessage: String?,
+    /** Every file path in the last commit, so checks can tell which files the project already has. */
+    val trackedPaths: Set<String> = emptySet(),
 ) {
     fun count(type: ChangeType): Int = changes.count { it.type == type }
 

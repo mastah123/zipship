@@ -16,6 +16,11 @@ class AppStore(context: Context) {
         get() = prefs.getBoolean(KEY_MOBILE, false)
         set(value) = prefs.edit().putBoolean(KEY_MOBILE, value).apply()
 
+    /** Re-run a failed build once by itself when the failure looks like a network problem. */
+    var autoRerun: Boolean
+        get() = prefs.getBoolean(KEY_RERUN, true)
+        set(value) = prefs.edit().putBoolean(KEY_RERUN, value).apply()
+
     var lockEnabled: Boolean
         get() = prefs.getBoolean(KEY_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK, value).apply()
@@ -74,6 +79,7 @@ class AppStore(context: Context) {
         const val KEY_MOBILE = "downloadOnMobile"
         const val KEY_SORT = "projectSort"
         const val KEY_OPENED = "openedAt"
+        const val KEY_RERUN = "autoRerun"
         const val KEY_THEME = "themeMode"
         const val KEY_LOCK = "lockEnabled"
         const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"

@@ -1,5 +1,8 @@
 package com.zipsync.app.ui.projects
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import com.zipsync.app.ui.build.sizeLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +34,7 @@ import com.zipsync.app.git.RepoStatus
 import com.zipsync.app.model.Project
 import com.zipsync.app.model.SettingsSummary
 import com.zipsync.app.ui.build.ProjectStatus
+import com.zipsync.app.ui.common.ArrowDownThick
 import com.zipsync.app.ui.common.ArrowUpRightThick
 import com.zipsync.app.ui.common.InfoChip
 import com.zipsync.app.ui.common.SkeletonLines
@@ -48,7 +52,11 @@ fun DetailsSection(
     onEdit: () -> Unit,
     onOpenBuild: () -> Unit,
     captureVersion: (BuildRecord) -> Unit,
+    onPull: suspend () -> String,
 ) {
+    val scope = rememberCoroutineScope()
+    var pulling by remember { mutableStateOf(false) }
+    var pullResult by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(record?.sha, record?.apks) { record?.let(captureVersion) }
     val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh) {
@@ -88,8 +96,20 @@ fun DetailsSection(
         DetailCard(
             title = "Local clone",
             icon = Icons.Default.Info,
-            actions = { CardAction(Icons.Default.Refresh, "Refresh", enabled = fileAccess && status != null) { refresh++ } },
+            actions = {
+                CardAction(ArrowDownThick, "Pull latest", enabled = fileAccess && status != null && !pulling) {
+                    pulling = true
+                    scope.launch {
+                        pullResult = onPull()
+                        pulling = false
+                        refresh++
+                    }
+                }
+                CardAction(Icons.Default.Refresh, "Refresh", enabled = fileAccess && status != null) { refresh++ }
+            },
         ) {
+            if (pulling) Text("Pulling from GitHub…", style = MaterialTheme.typography.bodySmall)
+            pullResult?.let { DetailRow("Pull", it) }
             DetailRow("Repository", project.repoUrl)
             DetailRow("Branch", project.branch)
             DetailRow("Folder", project.folder)

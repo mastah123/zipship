@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.19.0] - 2026-12-09
+
+### Added
+- Version check in the import review: warns when `version.properties` is not changed or its VERSION_CODE is not higher, or when `CHANGELOG.md` has no new entry. It only applies to projects that already have those files, and it counts as a warning, so it needs the "I checked these warnings" tick and stops Auto mode.
+- Pull latest: an icon button in Details > Local clone fetches and fast-forwards from GitHub, and says plainly when it cannot (uncommitted files, unpushed commits, or both sides changed).
+- Commit details: tap a commit in the history and choose Details to see its files, with colored labels and line counts. Tap a file to open or close its diff.
+- Auto re-run: when a build fails because of a network or service problem (not a code error), the failed jobs are re-run once by themselves. Settings > Builds and downloads has a switch for it, on by default.
+
 ## [0.18.0] - 2026-12-08
 
 ### Changed

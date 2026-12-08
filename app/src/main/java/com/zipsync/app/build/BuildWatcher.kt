@@ -18,6 +18,7 @@ class BuildWatcher(
     private val publish: (BuildRecord) -> Unit,
     private val pause: suspend (Long) -> Unit = { delay(it) },
     private val now: () -> Long = System::currentTimeMillis,
+    private val autoRerun: () -> Boolean = { false },
 ) {
     suspend fun watch(start: BuildRecord): BuildRecord {
         var record = start
@@ -35,7 +36,15 @@ class BuildWatcher(
                 settled = if (finished) settled + 1 else 0
                 if (settled >= 2) {
                     record = record.copy(runs = runs, note = null)
-                    return if (state == BuildState.FAILED) fail(record) else collect(record)
+                    if (state != BuildState.FAILED) return collect(record)
+                    val failure = failureOf(record)
+                    val retry = autoRetry(record, failure)
+                    if (retry == null) return finish(record.copy(state = BuildState.FAILED, failure = failure, apks = emptyList()))
+                    record = retry
+                    publish(record)
+                    settled = 0
+                    pause(INTERVAL)
+                    continue
                 }
                 record = record.copy(state = if (finished) BuildState.RUNNING else state, runs = runs, note = null)
                 publish(record)
@@ -60,13 +69,30 @@ class BuildWatcher(
         }
     }
 
-    private fun fail(record: BuildRecord): BuildRecord {
-        val failure = try {
-            readFailure(record)
+    private fun failureOf(record: BuildRecord): FailureInfo = try {
+        readFailure(record)
+    } catch (e: Exception) {
+        FailureInfo("unknown", null, listOf("Couldn't read the log: ${e.message}"), null)
+    }
+
+    /** Re-runs the failed jobs once when the failure looks like a network hiccup. Null means: do not retry. */
+    private fun autoRetry(record: BuildRecord, failure: FailureInfo): BuildRecord? {
+        if (record.autoRetried || !autoRerun() || !TransientFailure.isTransient(failure)) return null
+        val failed = record.runs.filter(BuildEvaluator::failed)
+        return try {
+            failed.forEach { api.rerunFailed(it.id) }
+            record.copy(
+                state = BuildState.RUNNING,
+                autoRetried = true,
+                failure = null,
+                requiredAttempts = failed.associate { it.id.toString() to it.attempt + 1 },
+                note = "The failure looked like a network problem, so the build was re-run once.",
+            )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            FailureInfo("unknown", null, listOf("Couldn't read the log: ${e.message}"), null)
+            null
         }
-        return finish(record.copy(state = BuildState.FAILED, failure = failure, apks = emptyList()))
     }
 
     private fun readFailure(record: BuildRecord): FailureInfo {

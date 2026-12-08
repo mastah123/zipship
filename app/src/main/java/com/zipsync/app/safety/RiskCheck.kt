@@ -20,6 +20,7 @@ object RiskCheck {
         val workflows = plan.changes.filter { it.path.startsWith(".github/workflows/", ignoreCase = true) }
         if (workflows.isNotEmpty()) result += "Workflow changes: ${workflows.joinToString { it.path }}"
         result += plan.secrets
+        result += VersionGate.warnings(plan)
         return result
     }
 }
