@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.18.0] - 2026-12-08
+
+### Changed
+- The light theme uses the colors of the reference screenshot: background `#F9F9FF`, a stronger blue highlight `#DBE2F9` for selected items, main blue `#445E91` and dark gray-blue `#575E71`. Selected states, tabs, buttons and labels are easier to see. The dark theme is unchanged.
+
 ## [0.17.0] - 2026-12-08
 
 ### Changed

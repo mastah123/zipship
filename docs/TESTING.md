@@ -1,8 +1,8 @@
-# Testing checklist (0.17.0)
+# Testing checklist (0.18.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipSync-apk`.
-- [ ] The APK installs; Settings shows 0.17.0.
+- [ ] The APK installs; Settings shows 0.18.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -189,3 +189,8 @@
 - [ ] Notifications show the new small icon and the name ZipSync; the lock prompt says "Unlock ZipSync".
 - [ ] A new build shows its size in the Build banner and in Details > Latest build: "about X MB" before the APK is downloaded, the real size after. The Wi-Fi waiting note shows the size too.
 - [ ] Installing the APK from ZipSync still works (the file provider uses the new ID).
+
+## 0.18.0
+- [ ] In light mode the background is a pale lavender-white; the selected bottom navigation item, chips and the active tab underline are clearly visible in the stronger blue.
+- [ ] Light mode text, descriptions and dividers are readable; build status colors (green, red, amber) still stand out on the light cards.
+- [ ] Dark mode looks the same as before.
