@@ -6,9 +6,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.zipship.app.model.Project
 
-enum class TabAction { PIN, MOVE_LEFT, MOVE_RIGHT, CLOSE, EDIT }
+enum class TabAction { PIN, CLOSE, EDIT }
 
-/** The dropdown that opens when the active project tab is tapped again. */
+/** The dropdown that opens when the active project tab is tapped again. Tabs are reordered by dragging. */
 @Composable
 fun TabMenu(
     expanded: Boolean,
@@ -27,8 +27,6 @@ fun TabMenu(
     }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         Item(if (project.pinned) "Unpin tab" else "Pin tab", TabAction.PIN)
-        Item("Move tab left", TabAction.MOVE_LEFT)
-        Item("Move tab right", TabAction.MOVE_RIGHT)
         Item("Close tab", TabAction.CLOSE)
         Item("Edit project", TabAction.EDIT, enabled = canEdit)
     }

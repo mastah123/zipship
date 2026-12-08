@@ -3,6 +3,20 @@ package com.zipship.app.ui.projects
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.zIndex
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -36,7 +50,7 @@ import com.zipship.app.ui.build.ProjectStatus
 
 /**
  * Open projects as tabs, in the style of a code editor: a status icon and the name, with a line under
- * the active tab exactly as wide as its icon and name. Tapping the active tab again opens its menu.
+ * the active tab exactly as wide as its icon and name. Tapping the active tab again opens its menu; a long press picks a tab up to drag it into a new place.
  */
 @Composable
 fun ProjectTabs(
@@ -45,28 +59,69 @@ fun ProjectTabs(
     status: (String) -> ProjectStatus?,
     canEdit: (String) -> Boolean,
     onSelect: (String) -> Unit,
+    onMove: (String, Int) -> Boolean,
     onAction: (Project, TabAction) -> Unit,
 ) {
     val selected = open.indexOfFirst { it.id == activeId }.coerceAtLeast(0)
     var menuFor by remember { mutableStateOf<String?>(null) }
+    var dragging by remember { mutableStateOf<String?>(null) }
+    var dragX by remember { mutableFloatStateOf(0f) }
+    val widths = remember { mutableMapOf<String, Int>() }
+    val haptics = LocalHapticFeedback.current
+    // The drag handler lives across swaps, so it must always read the latest list and callback.
+    val latestOpen by rememberUpdatedState(open)
+    val latestMove by rememberUpdatedState(onMove)
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
             open.forEachIndexed { index, project ->
                 val isActive = index == selected
-                Box {
-                    ProjectTab(
-                        name = project.name,
-                        status = status(project.id),
-                        active = isActive,
-                        onClick = { if (isActive) menuFor = project.id else onSelect(project.id) },
-                    )
-                    TabMenu(
-                        expanded = menuFor == project.id && isActive,
-                        project = project,
-                        canEdit = canEdit(project.id),
-                        onDismiss = { menuFor = null },
-                        onAction = { onAction(project, it) },
-                    )
+                val isDragging = dragging == project.id
+                key(project.id) {
+                    Box(
+                        Modifier
+                            .onSizeChanged { widths[project.id] = it.width }
+                            .zIndex(if (isDragging) 1f else 0f)
+                            .offset { IntOffset(if (isDragging) dragX.roundToInt() else 0, 0) }
+                            .alpha(if (isDragging) 0.85f else 1f)
+                            .pointerInput(project.id) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        menuFor = null
+                                        dragging = project.id
+                                        dragX = 0f
+                                    },
+                                    onDragEnd = { dragging = null; dragX = 0f },
+                                    onDragCancel = { dragging = null; dragX = 0f },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragX += amount.x
+                                        // Swap with a neighbour once the tab is dragged over half of it.
+                                        val order = latestOpen.map { it.id }
+                                        val at = order.indexOf(project.id)
+                                        val next = order.getOrNull(at + if (dragX > 0) 1 else -1)
+                                        val width = next?.let { widths[it] } ?: 0
+                                        if (next != null && abs(dragX) > width / 2f && latestMove(project.id, if (dragX > 0) 1 else -1)) {
+                                            dragX -= if (dragX > 0) width else -width
+                                        }
+                                    },
+                                )
+                            },
+                    ) {
+                        ProjectTab(
+                            name = project.name,
+                            status = status(project.id),
+                            active = isActive,
+                            onClick = { if (isActive) menuFor = project.id else onSelect(project.id) },
+                        )
+                        TabMenu(
+                            expanded = menuFor == project.id && isActive,
+                            project = project,
+                            canEdit = canEdit(project.id),
+                            onDismiss = { menuFor = null },
+                            onAction = { onAction(project, it) },
+                        )
+                    }
                 }
             }
         }

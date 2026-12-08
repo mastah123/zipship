@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.14.0] - 2026-12-08
+
+### Changed
+- After the history updates, the list scrolls so the latest commit is at the top.
+- Import review: Commit & Push is at the right of the zip name, and a long name wraps onto several lines. Cancel import is gone: sliding the pop-up down while a zip is in review cancels the import.
+- Project tabs are reordered by long-pressing and dragging. Move tab left and right are removed from the tab menu.
+- The open-on-GitHub arrow in the Build steps is thicker, and the Open build button in the Details latest-build card uses the same arrow.
+- Details labels (Commit, Version, Branch and the others) are larger and bold.
+
 ## [0.13.0] - 2026-12-08
 
 ### Added

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.zipship.app.build.BuildRecord
 import com.zipship.app.build.RunStatus
+import com.zipship.app.ui.common.ArrowUpRightThick
 
 /** The workflow runs of the build as steps with icons. Tapping one opens it on GitHub. */
 @Composable
@@ -59,7 +60,12 @@ fun RunTimeline(record: BuildRecord) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text("↗", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    ArrowUpRightThick,
+                    contentDescription = "Open on GitHub",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
         if (record.failure != null) {

@@ -30,6 +30,7 @@ import com.zipship.app.git.RepoStatus
 import com.zipship.app.model.Project
 import com.zipship.app.model.SettingsSummary
 import com.zipship.app.ui.build.ProjectStatus
+import com.zipship.app.ui.common.ArrowUpRightThick
 import com.zipship.app.ui.common.InfoChip
 import com.zipship.app.ui.common.SkeletonLines
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +60,7 @@ fun DetailsSection(
             title = "Latest build",
             icon = chip?.icon ?: Icons.Default.Build,
             iconTint = chip?.color ?: MaterialTheme.colorScheme.primary,
-            actions = { CardAction(Icons.Default.Build, "Open build", onClick = onOpenBuild) },
+            actions = { CardAction(ArrowUpRightThick, "Open build", onClick = onOpenBuild) },
         ) {
             if (record == null) {
                 Text("No build yet.")

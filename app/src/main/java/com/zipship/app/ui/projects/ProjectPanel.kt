@@ -35,6 +35,7 @@ import com.zipship.app.ui.build.BuildSection
 import com.zipship.app.ui.build.ProjectStatus
 import com.zipship.app.ui.common.ShowSnackbar
 import com.zipship.app.ui.history.CommitList
+import com.zipship.app.ui.importzip.CommitPushButton
 import com.zipship.app.ui.importzip.ImportStage
 import com.zipship.app.ui.importzip.ZIP_TYPES
 
@@ -131,7 +132,21 @@ fun ProjectPanel(
         SheetKind.BUILD -> ProjectSheet("Build", sheetHost, model::closeSheet, scrollable = false) {
             BuildSection(model, project, record)
         }
-        SheetKind.IMPORT -> ProjectSheet(session?.zip?.name ?: "Import", sheetHost, model::closeSheet, scrollable = false) {
+        SheetKind.IMPORT -> ProjectSheet(
+            title = session?.zip?.name ?: "Import",
+            sheetHost = sheetHost,
+            // Sliding the pop-up down while a zip is in review cancels that import.
+            onDismiss = {
+                if (session?.stage is ImportStage.Review) model.imports.dismiss(project.id)
+                model.closeSheet()
+            },
+            scrollable = false,
+            titleLines = 4,
+            actions = {
+                val stage = session?.stage
+                if (session != null && stage is ImportStage.Review) CommitPushButton(model, session, stage)
+            },
+        ) {
             ImportSheetContent(model, project, session)
         }
         null -> Unit

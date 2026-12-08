@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Card
@@ -21,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +56,12 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
     val results by BuildHub.results.collectAsStateWithLifecycle()
     var undoing by remember { mutableStateOf<CommitEntry?>(null) }
     val entries = history.entries(project.id)
+    val listState = rememberLazyListState()
+    val refreshing = history.isRefreshing(project.id)
+    // Whenever the history has been updated, bring the latest commit back to the top.
+    LaunchedEffect(refreshing, entries?.firstOrNull()?.id) {
+        if (!refreshing && !entries.isNullOrEmpty()) listState.animateScrollToItem(0)
+    }
 
     ShowSnackbar(host, history.message) { history.clearMessage() }
 
@@ -69,11 +77,11 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                 )
             }
             else -> PullToRefreshBox(
-                isRefreshing = history.isRefreshing(project.id),
+                isRefreshing = refreshing,
                 onRefresh = { history.refresh(project.id) },
                 modifier = Modifier.weight(1f).fillMaxSize(),
             ) {
-                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
                     CommitCard(
                         entry = entry,

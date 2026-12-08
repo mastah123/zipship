@@ -68,11 +68,13 @@ fun HomeScreen(model: AppViewModel) {
                     status = { ProjectStatus.of(records[it], it in uncommitted) },
                     canEdit = { model.imports.session(it)?.busy != true },
                     onSelect = { model.update(library.open(it)) },
+                    onMove = { id, offset ->
+                        val next = library.move(id, offset)
+                        (next != library).also { if (it) model.update(next) }
+                    },
                 ) { project, action ->
                     when (action) {
                         TabAction.PIN -> model.update(library.togglePin(project.id))
-                        TabAction.MOVE_LEFT -> model.update(library.move(project.id, -1))
-                        TabAction.MOVE_RIGHT -> model.update(library.move(project.id, 1))
                         TabAction.CLOSE -> model.update(library.close(project.id))
                         TabAction.EDIT -> model.show(Screen.Form(project.id))
                     }

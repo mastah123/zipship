@@ -1,8 +1,8 @@
-# Testing checklist (0.13.0)
+# Testing checklist (0.14.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipShip-apk`.
-- [ ] The APK installs; Settings shows 0.13.0.
+- [ ] The APK installs; Settings shows 0.14.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -156,3 +156,13 @@
 - [ ] Details shows three rounded cards. Build has an Open build icon button that opens the Build pop-up; Local clone has Refresh; Project settings has Edit (disabled while an import runs).
 - [ ] Projects has a sort button beside +; Name A to Z and Recently used reorder the list, pinned projects stay on top, and the choice survives a restart. Opening a project moves it to the top under Recently used.
 - [ ] The Build 3-dot menu opens right below the dots, not at the top of the screen.
+
+## 0.14.0
+- [ ] After a refresh, push, undo or import, the history list is back at the top with the latest commit first, even if you had scrolled down.
+- [ ] Import review: Commit & Push is at the right of the zip name; a very long zip name wraps onto several lines; it stays disabled until warnings are checked.
+- [ ] Sliding the review pop-up down cancels the import (the Import row returns to idle). Sliding down during Working or Blocked does not cancel it.
+- [ ] Preview only still shows Close preview at the bottom; the auto-push countdown and Cancel auto push still appear.
+- [ ] Long-press a tab until you feel a tick, then drag it left or right: it swaps places with its neighbours, and stays after you let go and after a restart. Pinned and unpinned tabs do not cross.
+- [ ] A plain tap still switches tabs, and tapping the active tab opens a menu with pin, close and edit only.
+- [ ] The arrow at the right of each Build step is thick and opens the run on GitHub; the Open build icon in Details opens the Build pop-up.
+- [ ] Labels in Details are bigger and bold.

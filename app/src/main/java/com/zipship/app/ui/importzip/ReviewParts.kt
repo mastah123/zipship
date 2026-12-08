@@ -122,9 +122,10 @@ fun ReviewBody(model: AppViewModel, session: ImportSession, review: ImportStage.
     }
 }
 
-/** The fixed bottom of the review: Commit & Push is always visible. */
+/** The fixed bottom of the review: the auto-push countdown, or Close preview. Commit & Push sits beside the zip name. */
 @Composable
 fun ReviewActions(model: AppViewModel, session: ImportSession, review: ImportStage.Review) {
+    if (session.countdown == null && !session.dryRun) return
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val seconds = session.countdown
         if (seconds != null) {
@@ -137,15 +138,17 @@ fun ReviewActions(model: AppViewModel, session: ImportSession, review: ImportSta
             Button(onClick = { model.imports.dismiss(session.projectId) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Close preview")
             }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { model.imports.dismiss(session.projectId) }) { Text("Cancel import") }
-                Button(
-                    onClick = { model.imports.publish(session) },
-                    enabled = review.warnings.isEmpty() || session.acknowledged,
-                    modifier = Modifier.weight(1f),
-                ) { Text("Commit & Push") }
-            }
         }
     }
+}
+
+/** Commit & Push for the review, shown at the right of the zip name. */
+@Composable
+fun CommitPushButton(model: AppViewModel, session: ImportSession, review: ImportStage.Review) {
+    if (session.dryRun) return
+    Button(
+        onClick = { model.imports.publish(session) },
+        enabled = review.warnings.isEmpty() || session.acknowledged,
+        shape = MaterialTheme.shapes.medium,
+    ) { Text("Commit & Push") }
 }
