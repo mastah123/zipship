@@ -31,5 +31,8 @@ class ImportSession(
     /** True once this zip has been committed locally. */
     var committed = false
 
+    /** True when the last push failed only because the connection dropped. */
+    var waitingForNetwork = false
+
     val busy: Boolean get() = stage is ImportStage.Working
 }

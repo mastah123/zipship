@@ -1,5 +1,7 @@
 package com.zipsync.app.ui
 
+import com.zipsync.app.net.NetworkMonitor
+import androidx.compose.runtime.mutableIntStateOf
 import com.zipsync.app.git.GitIdentity
 import android.app.Application
 import android.net.Uri
@@ -64,6 +66,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val sortedProjects: List<com.zipsync.app.model.Project> get() = projectSort.apply(library.projects, openedAt)
     var themeMode by mutableStateOf(store.themeMode)
         private set
+    var autoRecheck by mutableStateOf(store.autoRecheck)
+        private set
+    /** Goes up each time the connection returns, so open screens can read their data again. */
+    var networkTick by mutableIntStateOf(0)
+        private set
     var keepBuilds by mutableStateOf(store.keepBuilds)
         private set
     var autoRerun by mutableStateOf(store.autoRerun)
@@ -102,6 +109,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val backup = BackupController(application, viewModelScope, { library }, { downloadOnMobile }) { merged, mobile ->
         update(merged)
         allowMobileDownloads(mobile)
+    }
+
+    private val stopListening = NetworkMonitor.listen(application) { viewModelScope.launch { recheck() } }
+
+    override fun onCleared() = stopListening()
+
+    private fun recheck() {
+        if (!autoRecheck) return
+        networkTick++
+        imports.retryAfterNetwork()
+        history.retryPending()
+        library.openProjects.forEach { history.refresh(it.id, silent = true) }
+    }
+
+    fun chooseAutoRecheck(on: Boolean) {
+        store.autoRecheck = on
+        autoRecheck = on
     }
 
     init {

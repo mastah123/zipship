@@ -1,8 +1,8 @@
-# Testing checklist (0.20.0)
+# Testing checklist (0.21.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipSync-apk`.
-- [ ] The APK installs; Settings shows 0.20.0.
+- [ ] The APK installs; Settings shows 0.21.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -211,3 +211,11 @@
 - [ ] Build 3-dot menu > Open run on GitHub opens the run in the browser.
 - [ ] A failed build notification reads "Build failed: <first error line>", expands to show more, and Copy error puts the error text for Claude on the clipboard ("Error copied.").
 - [ ] COMMIT_MESSAGE.txt in this release zip is detected: the review says "Commit message detected" and fills the commit message; the file itself is never committed.
+
+## 0.21.0
+- [ ] Push a commit, then turn on airplane mode while its build is being watched. After a few minutes the watch stops with a connection note; turn the network back on: the build resumes by itself and the result and APK arrive.
+- [ ] Turn airplane mode on before a push: the push fails with "ZipSync will push again when the network returns." Turn the network on: the commit is pushed and its build is watched. Do the same from an import review and from a history Push.
+- [ ] A build that stopped because of a wrong or expired token does not resume when the network returns.
+- [ ] After the network returns, the history of the open tabs and the Details clone status update without pulling down.
+- [ ] Settings > Builds and downloads > Recheck when the network returns: with it off, none of the above happens by itself.
+- [ ] Download a build and do not install it (close the Ready to install pop-up), then push another commit: when the new build starts the old APK is gone and the Build pop-up says "Replaced the skipped build ...". If you tapped Install, or chose Keep APK, the old APK stays.

@@ -127,6 +127,7 @@ fun ProjectPanel(
                 onEdit = { model.closeSheet(); model.show(Screen.Form(project.id)) },
                 onOpenBuild = { model.showSheet(project.id, SheetKind.BUILD) },
                 onPull = { model.history.pullNow(project.id) },
+                networkTick = model.networkTick,
                 captureVersion = model.builds::captureVersion,
             )
         }

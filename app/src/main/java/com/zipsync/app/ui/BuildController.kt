@@ -1,5 +1,6 @@
 package com.zipsync.app.ui
 
+import com.zipsync.app.build.SkippedBuild
 import com.zipsync.app.build.ApkCleaner
 import com.zipsync.app.install.ApkStatus
 import com.zipsync.app.build.BuildReuse
@@ -46,7 +47,10 @@ class BuildController(
         val record = newRecord(project, sha) ?: return
         messages.remove(project.id)
         infos.remove(project.id)
-        BuildHub.put(record)
+        // A build that was downloaded but never installed is replaced by the newer one.
+        val skipped = BuildHub.record(project.id)?.takeIf { SkippedBuild.skipped(it, sha) }
+        if (skipped != null) scope.launch(Dispatchers.IO) { ApkCleaner.deleteFiles(skipped.apks) }
+        BuildHub.put(if (skipped != null) record.copy(replacedNote = SkippedBuild.note(skipped)) else record)
         BuildWatchService.start(context, project.id)
     }
 

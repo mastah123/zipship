@@ -26,6 +26,11 @@ class AppStore(context: Context) {
         get() = prefs.getInt(KEY_KEEP, 3).coerceIn(1, 10)
         set(value) = prefs.edit().putInt(KEY_KEEP, value.coerceIn(1, 10)).apply()
 
+    /** Pick up interrupted builds, pushes and downloads by itself when the network returns. */
+    var autoRecheck: Boolean
+        get() = prefs.getBoolean(KEY_RECHECK, true)
+        set(value) = prefs.edit().putBoolean(KEY_RECHECK, value).apply()
+
     var lockEnabled: Boolean
         get() = prefs.getBoolean(KEY_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK, value).apply()
@@ -86,6 +91,7 @@ class AppStore(context: Context) {
         const val KEY_OPENED = "openedAt"
         const val KEY_RERUN = "autoRerun"
         const val KEY_KEEP = "keepBuilds"
+        const val KEY_RECHECK = "autoRecheck"
         const val KEY_THEME = "themeMode"
         const val KEY_LOCK = "lockEnabled"
         const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"

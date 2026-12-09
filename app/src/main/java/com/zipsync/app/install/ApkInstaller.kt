@@ -1,5 +1,6 @@
 package com.zipsync.app.install
 
+import com.zipsync.app.build.BuildHub
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -29,6 +30,8 @@ object ApkInstaller {
             .setDataAndType(FileSharing.uri(context, file), "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         InstallTracker.requested(path)
+        BuildHub.records.value.values.firstOrNull { path in it.apks }
+            ?.let { found -> BuildHub.change(found.projectId) { it.copy(installRequested = true) } }
         runCatching { context.startActivity(intent) }
             .onFailure { toast(context, "No installer could open this APK.") }
     }

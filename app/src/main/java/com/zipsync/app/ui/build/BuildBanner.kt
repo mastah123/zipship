@@ -45,6 +45,7 @@ fun BuildBanner(record: BuildRecord) {
             Column {
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Text("Commit ${record.sha.take(7)}$version$size", style = MaterialTheme.typography.bodyMedium)
+                record.replacedNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Text(listOfNotNull(date, record.tookLabel()?.let { "took $it" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

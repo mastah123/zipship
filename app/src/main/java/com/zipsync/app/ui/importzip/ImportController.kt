@@ -1,5 +1,6 @@
 package com.zipsync.app.ui.importzip
 
+import com.zipsync.app.github.NetworkErrors
 import com.zipsync.app.git.GitIdentity
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf
@@ -75,6 +76,12 @@ class ImportController(
         }
     }
 
+    /** Pushes again the zips whose push failed only because the connection dropped. */
+    fun retryAfterNetwork() = sessions.values.filter { it.waitingForNetwork && !it.busy }.forEach {
+        it.waitingForNetwork = false
+        retryPush(it)
+    }
+
     fun retryPush(session: ImportSession) = run(session, "Pushing…") { push(session, it) }
 
     /** Destructive: only called after the user confirms. */
@@ -147,7 +154,12 @@ class ImportController(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            session.stage = ImportStage.Blocked(SyncState.Unpushed(false), ErrorText.describe(e, token()))
+            val network = NetworkErrors.isConnection(e)
+            session.waitingForNetwork = network
+            session.stage = ImportStage.Blocked(
+                SyncState.Unpushed(false),
+                ErrorText.describe(e, token()) + if (network) " ZipSync will push again when the network returns." else "",
+            )
             return
         }
         onPushed(target, commit)

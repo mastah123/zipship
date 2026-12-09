@@ -1,5 +1,6 @@
 package com.zipsync.app.build
 
+import com.zipsync.app.github.NetworkErrors
 import com.zipsync.app.model.ByteSize
 import com.zipsync.app.github.ActionsSource
 import com.zipsync.app.github.GitHubError
@@ -159,7 +160,13 @@ class BuildWatcher(
     }
 
     private fun stop(record: BuildRecord, error: Exception) =
-        finish(record.copy(state = BuildState.STOPPED, note = error.message ?: error.javaClass.simpleName))
+        finish(
+            record.copy(
+                state = BuildState.STOPPED,
+                networkStop = NetworkErrors.isConnection(error),
+                note = error.message ?: error.javaClass.simpleName,
+            ),
+        )
 
     private fun finish(record: BuildRecord) = record.copy(finishedAt = now()).also(publish)
 

@@ -54,13 +54,14 @@ fun DetailsSection(
     onOpenBuild: () -> Unit,
     captureVersion: (BuildRecord) -> Unit,
     onPull: suspend () -> String,
+    networkTick: Int = 0,
 ) {
     val scope = rememberCoroutineScope()
     var pulling by remember { mutableStateOf(false) }
     var pullResult by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(record?.sha, record?.apks) { record?.let(captureVersion) }
-    val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh) {
+    val status by produceState<Result<RepoStatus>?>(null, project, fileAccess, refresh, networkTick) {
         value = null
         if (fileAccess) value = withContext(Dispatchers.IO) { runCatching { RepoManager(null).status(File(project.folder)) } }
     }

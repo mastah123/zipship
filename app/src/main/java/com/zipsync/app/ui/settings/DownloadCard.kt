@@ -33,6 +33,12 @@ fun DownloadCard(model: AppViewModel) {
             modifier = Modifier.toggleable(model.autoRerun, role = Role.Switch) { model.chooseAutoRerun(it) },
         ) { Switch(checked = model.autoRerun, onCheckedChange = null) }
         SettingRow(
+            icon = Icons.Default.Refresh,
+            title = "Recheck when the network returns",
+            text = "Resumes builds that stopped, pushes again after a lost connection, and refreshes the history.",
+            modifier = Modifier.toggleable(model.autoRecheck, role = Role.Switch) { model.chooseAutoRecheck(it) },
+        ) { Switch(checked = model.autoRecheck, onCheckedChange = null) }
+        SettingRow(
             icon = Icons.Default.Delete,
             title = "Keep recent builds",
             text = "How many downloaded builds are kept per project. Older ones are deleted after the next download.",

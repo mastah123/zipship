@@ -1,5 +1,6 @@
 package com.zipsync.app.ui
 
+import com.zipsync.app.github.NetworkErrors
 import com.zipsync.app.git.GitIdentity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -37,6 +38,7 @@ class HistoryController(
 
     private val refreshingIds = mutableStateOf<Set<String>>(emptySet())
     private val started = HashSet<String>()
+    private val pendingPush = LinkedHashSet<String>()
 
     /** True while this project's list is being read again. The old list stays visible. */
     fun isRefreshing(projectId: String) = projectId in refreshingIds.value
@@ -94,6 +96,14 @@ class HistoryController(
 
     fun push(target: Project) = act { pushAndWatch(target) }
 
+    /** Pushes again the commits whose push failed only because the connection dropped. */
+    fun retryPending() {
+        val targets = pendingPush.mapNotNull(project)
+        if (targets.isEmpty() || busy) return
+        pendingPush.clear()
+        act { targets.forEach { pushAndWatch(it) } }
+    }
+
     /** Adds a commit that reverses the latest one, then pushes it. History is never rewritten. */
     fun undo(target: Project) = act {
         if (importActive(target.id)) {
@@ -121,7 +131,10 @@ class HistoryController(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            message = "Saved on this phone but not pushed: ${ErrorText.describe(e, token())}"
+            val network = NetworkErrors.isConnection(e)
+            if (network) pendingPush += target.id
+            message = "Saved on this phone but not pushed: ${ErrorText.describe(e, token())}" +
+                if (network) " ZipSync will push again when the network returns." else ""
         }
         setEntries(target.id, read(target))
     }

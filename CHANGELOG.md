@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.21.0] - 2026-12-09
+
+### Added
+- Recheck when the network returns (Settings > Builds and downloads, on by default):
+  - builds whose watch stopped because of a connection problem resume, which also covers a download that was cut off;
+  - a commit or import whose push failed only because the connection dropped is pushed again, and its build is watched;
+  - the history of every open tab and the clone status in Details are refreshed.
+  Builds that stopped for another reason, such as a rejected token, stay stopped.
+
+### Changed
+- When you push a new commit while the last build's APK was never installed, that APK is deleted when the new build starts, and the new build's pop-up says "Replaced the skipped build x.y.z". An APK you installed or chose to keep is never deleted this way.
+
 ## [0.20.0] - 2026-12-09
 
 ### Added

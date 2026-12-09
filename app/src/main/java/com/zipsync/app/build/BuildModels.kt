@@ -49,6 +49,12 @@ data class BuildRecord(
     val autoRetried: Boolean = false,
     /** When ZipSync saw the build end, in epoch milliseconds. 0 while it is still going. */
     val finishedAt: Long = 0,
+    /** True when the watch stopped because the connection failed, so it can resume when the network returns. */
+    val networkStop: Boolean = false,
+    /** True once the APK was handed to Android's installer. */
+    val installRequested: Boolean = false,
+    /** Set when this build replaced an earlier build that was never installed. */
+    val replacedNote: String? = null,
 ) {
     fun sameWatch(other: BuildRecord) = sha == other.sha && startedAt == other.startedAt
 }
