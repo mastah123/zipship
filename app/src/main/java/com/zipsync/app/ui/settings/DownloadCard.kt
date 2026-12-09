@@ -39,6 +39,12 @@ fun DownloadCard(model: AppViewModel) {
             modifier = Modifier.toggleable(model.autoRecheck, role = Role.Switch) { model.chooseAutoRecheck(it) },
         ) { Switch(checked = model.autoRecheck, onCheckedChange = null) }
         SettingRow(
+            icon = Icons.Default.Notifications,
+            title = "Vibration and sound",
+            text = "A short buzz when a push finishes, and a buzz with a tone when a build finishes.",
+            modifier = Modifier.toggleable(model.feedback, role = Role.Switch) { model.chooseFeedback(it) },
+        ) { Switch(checked = model.feedback, onCheckedChange = null) }
+        SettingRow(
             icon = Icons.Default.Delete,
             title = "Keep recent builds",
             text = "How many downloaded builds are kept per project. Older ones are deleted after the next download.",

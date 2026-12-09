@@ -2,7 +2,7 @@
 
 A personal Android app that takes a full-project zip, commits it to GitHub and fetches the GitHub Actions build. Built with Kotlin, Jetpack Compose (Material 3) and JGit.
 
-**Version:** 0.21.0 · **Requires:** Android 11+
+**Version:** 0.22.0 · **Requires:** Android 11+
 
 ## Features
 
@@ -19,6 +19,7 @@ A personal Android app that takes a full-project zip, commits it to GitHub and f
 - Version check before commit, Pull latest, a commit details screen and one automatic re-run of builds that fail from network problems
 - Share or save APKs, choose how many builds to keep, build time and run link, and failure notifications with Copy error
 - Automatic recheck when the network returns: resumed build watches, repeated pushes and refreshed history
+- History search and export, import file checks, a getting-started checklist, a better diff viewer, vibration and sound feedback and a last-project launcher shortcut
 - Undo through a revert commit; nothing is ever force pushed
 - A light/dark theme button in Settings, optional fingerprint or screen-lock app lock
 - Settings backup and restore (the token is never included)
@@ -92,6 +93,7 @@ Create a fine-grained token limited to your repositories with **Contents**, **Wo
 - **All files access:** work with project folders you choose.
 - **Network state:** hold downloads on mobile data.
 - **Notifications, foreground service:** watch builds and report results.
+- **Vibrate:** optional feedback when a push or build finishes.
 - **Biometric:** optional app lock.
 - **Install unknown apps:** open the installer for your own build.
 

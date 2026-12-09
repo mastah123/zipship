@@ -18,7 +18,7 @@ object IntentReader {
         }
         // Only content URIs: a file path from another app could point at private data.
         val zip = uri?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT }
-        val project = intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID) ?: intent.getStringExtra(EXTRA_PROJECT)
+        val project = intent.getStringExtra(EXTRA_PROJECT) ?: intent.getStringExtra(Intent.EXTRA_SHORTCUT_ID)
         return if (zip == null && project == null) null else IntentRequest(zip, project)
     }
 }

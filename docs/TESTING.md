@@ -219,3 +219,12 @@
 - [ ] After the network returns, the history of the open tabs and the Details clone status update without pulling down.
 - [ ] Settings > Builds and downloads > Recheck when the network returns: with it off, none of the above happens by itself.
 - [ ] Download a build and do not install it (close the Ready to install pop-up), then push another commit: when the new build starts the old APK is gone and the Build pop-up says "Replaced the skipped build ...". If you tapped Install, or chose Keep APK, the old APK stays.
+
+## 0.22.0
+- [ ] History: type in the search field to filter by message, author or short id; "No commits match." shows for no result; clearing the field brings all back; typing does not jump the list. Undo/Push still apply only to the real latest commit.
+- [ ] The share button beside the search field opens a chooser with a text file listing the commits.
+- [ ] Settings > Builds and downloads > Vibration and sound: turning it on buzzes once. A push gives a short buzz; a finished build gives a buzz and a tone (a longer double buzz and a different tone on failure). Off: nothing.
+- [ ] Import a zip with a file over 25 MB, or a new .jar/.apk/.zip/.keystore: the review shows a warning and Commit & Push needs the tick. A jar that the repository already tracks (such as the Gradle wrapper) does not warn.
+- [ ] A new install shows "Get started" on Projects; steps tick off as you save a token, allow all files, allow installing apps, add a project and push a first zip. Hide removes it; it disappears by itself when done. An existing install with projects has no first-import step open.
+- [ ] Open a diff in the import review: Wrap off gives horizontal scrolling with even colored lines; Changes only hides context lines; Next change jumps through the changes and wraps to the first.
+- [ ] Long-press the launcher icon: "Last project" opens the project used last. Sharing a zip to a project from the share sheet still works.

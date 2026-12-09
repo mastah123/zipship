@@ -20,7 +20,7 @@ object FileSharing {
             .setPrimaryClip(ClipData.newPlainText("ZipSync", text.takeLast(CLIPBOARD_LIMIT)))
     }
 
-    fun shareText(context: Context, file: File) {
+    fun shareText(context: Context, file: File, title: String = "Share log") {
         if (!file.isFile) return
         val uri = uri(context, file)
         val send = Intent(Intent.ACTION_SEND)
@@ -28,6 +28,6 @@ object FileSharing {
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri(file.name, uri)
-        context.startActivity(Intent.createChooser(send, "Share log"))
+        context.startActivity(Intent.createChooser(send, title))
     }
 }

@@ -48,13 +48,14 @@ object ZipInspector {
         val wrapper = wrapperFolder(files.map { it.name })
         var total = 0L
         val items = files.map { entry ->
-            total += measure(zip, entry)
+            val size = measure(zip, entry)
+            total += size
             if (total > MAX_TOTAL) throw ZipRejected("The zip is too large when extracted.")
             val mode = modes[entry.name] ?: 0
             if (mode and TYPE_MASK == SYMLINK) throw ZipRejected("Links are not supported: ${entry.name}")
             val path = entry.name.removePrefix(wrapper)
             val executable = mode and EXECUTE_BITS != 0 || path.substringAfterLast('/') == "gradlew"
-            ZipItem(path, entry.name, executable)
+            ZipItem(path, entry.name, executable, size)
         }
         checkClashes(items.map { it.path })
 

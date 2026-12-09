@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zipsync.app.build.BuildHub
+import com.zipsync.app.model.Checklist
 import com.zipsync.app.model.Project
 import com.zipsync.app.model.ProjectSort
 import com.zipsync.app.model.RepoUrl
@@ -62,6 +63,15 @@ fun ProjectsScreen(model: AppViewModel) {
     val showExpiry = model.tokens.saved && model.tokens.expiresAt > 0 &&
         TokenExpiry.isSoon(model.tokens.expiresAt, System.currentTimeMillis())
 
+    val checklist = Checklist.items(
+        tokenSaved = model.tokens.saved,
+        fileAccess = model.fileAccess,
+        installApps = model.installApps,
+        hasProject = projects.isNotEmpty(),
+        firstImportDone = model.firstImportDone,
+    )
+    val showChecklist = Checklist.visible(checklist, model.checklistHidden)
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -76,17 +86,6 @@ fun ProjectsScreen(model: AppViewModel) {
         },
         bottomBar = { MainNavigation(model) },
     ) { padding ->
-        if (projects.isEmpty()) {
-            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyState(
-                    icon = Icons.AutoMirrored.Filled.List,
-                    title = "No projects yet",
-                    text = "Add a GitHub repository, then share zips from Claude straight into it.",
-                    action = "Add project",
-                    onAction = { model.show(Screen.Form(null)) },
-                )
-            }
-        } else {
             LazyColumn(
                 Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
@@ -107,6 +106,18 @@ fun ProjectsScreen(model: AppViewModel) {
                         }
                     }
                 }
+                if (showChecklist) item { ChecklistCard(model, checklist) }
+                if (projects.isEmpty()) {
+                    item {
+                        EmptyState(
+                            icon = Icons.AutoMirrored.Filled.List,
+                            title = "No projects yet",
+                            text = "Add a GitHub repository, then share zips from Claude straight into it.",
+                            action = "Add project",
+                            onAction = { model.show(Screen.Form(null)) },
+                        )
+                    }
+                }
                 items(projects, key = { it.id }) { project ->
                     ProjectRow(
                         project = project,
@@ -119,7 +130,6 @@ fun ProjectsScreen(model: AppViewModel) {
                     )
                 }
             }
-        }
     }
 
     removing?.let { project ->

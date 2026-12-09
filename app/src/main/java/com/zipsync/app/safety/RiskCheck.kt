@@ -21,6 +21,7 @@ object RiskCheck {
         if (workflows.isNotEmpty()) result += "Workflow changes: ${workflows.joinToString { it.path }}"
         result += plan.secrets
         result += VersionGate.warnings(plan)
+        result += FileChecks.warnings(plan)
         return result
     }
 }

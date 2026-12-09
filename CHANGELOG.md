@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.22.0] - 2026-12-09
+
+### Added
+- History search: a field above the commit list filters by message, author or short id.
+- Share the commit list as a text file (button beside the search field). Build logs can still be shared from the log screen and the failure view.
+- Vibration and sound feedback (Settings > Builds and downloads): a short buzz after a push, a buzz and tone when a build finishes, longer on failure.
+- Import file checks: a warning for files over 25 MB and for new binary files such as apk, jar, zip, keystore or database files.
+- Get started checklist on the Projects screen (token, permissions, first project, first import); Hide it any time, and it goes away once everything is done.
+- Diff viewer: Wrap switch, Changes only view and a Next change button.
+- A launcher shortcut (long-press the app icon) that opens the project used last.
+
+### Changed
+- Shortcut handling prefers the project passed by ZipSync itself over the shortcut id.
+- Share-target shortcuts are now limited to 3 projects, to make room for the last-project shortcut.
+
 ## [0.21.0] - 2026-12-09
 
 ### Added

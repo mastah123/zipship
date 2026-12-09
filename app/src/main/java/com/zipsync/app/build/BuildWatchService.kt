@@ -1,6 +1,7 @@
 package com.zipsync.app.build
 
 import com.zipsync.app.data.AppStore
+import com.zipsync.app.share.Feedback
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
@@ -59,6 +60,9 @@ class BuildWatchService : Service() {
             val result = watcher.watch(record)
             if (BuildHub.record(projectId)?.sameWatch(result) == true) {
                 BuildNotifications.result(this@BuildWatchService, result)
+                if (AppStore(this@BuildWatchService).feedback) {
+                    Feedback.buildFinished(this@BuildWatchService, result.state != BuildState.FAILED)
+                }
             }
         }
         jobs[projectId] = record to job

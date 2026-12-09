@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,8 +22,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zipsync.app.ui.AppViewModel
-
-private const val MAX_LINES = 5_000
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,16 +44,13 @@ fun DiffScreen(model: AppViewModel, projectId: String, path: String) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             Text(path, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(lines.take(MAX_LINES)) { line -> DiffLine(line) }
-                if (lines.size > MAX_LINES) item { Text("Diff shortened.", Modifier.padding(16.dp)) }
-            }
+            DiffView(lines, Modifier.fillMaxSize())
         }
     }
 }
 
 @Composable
-fun DiffLine(line: String) {
+fun DiffLine(line: String, wrap: Boolean = true) {
     val tint = when {
         line.startsWith("+") -> Color(0x332E9E44)
         line.startsWith("-") -> Color(0x33D93F3F)
@@ -68,6 +61,7 @@ fun DiffLine(line: String) {
         line,
         modifier = Modifier.fillMaxWidth().background(tint).padding(horizontal = 12.dp),
         fontFamily = FontFamily.Monospace,
+        softWrap = wrap,
         style = MaterialTheme.typography.bodySmall,
     )
 }

@@ -31,6 +31,20 @@ class AppStore(context: Context) {
         get() = prefs.getBoolean(KEY_RECHECK, true)
         set(value) = prefs.edit().putBoolean(KEY_RECHECK, value).apply()
 
+    /** Vibration and a short sound when a push or a build finishes. */
+    var feedback: Boolean
+        get() = prefs.getBoolean(KEY_FEEDBACK, true)
+        set(value) = prefs.edit().putBoolean(KEY_FEEDBACK, value).apply()
+
+    /** True once a zip has been pushed from ZipSync; part of the first-use checklist. */
+    var firstImportDone: Boolean
+        get() = prefs.getBoolean(KEY_FIRST_IMPORT, false)
+        set(value) = prefs.edit().putBoolean(KEY_FIRST_IMPORT, value).apply()
+
+    var checklistHidden: Boolean
+        get() = prefs.getBoolean(KEY_CHECKLIST_HIDDEN, false)
+        set(value) = prefs.edit().putBoolean(KEY_CHECKLIST_HIDDEN, value).apply()
+
     var lockEnabled: Boolean
         get() = prefs.getBoolean(KEY_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK, value).apply()
@@ -92,6 +106,9 @@ class AppStore(context: Context) {
         const val KEY_RERUN = "autoRerun"
         const val KEY_KEEP = "keepBuilds"
         const val KEY_RECHECK = "autoRecheck"
+        const val KEY_FEEDBACK = "feedback"
+        const val KEY_FIRST_IMPORT = "firstImportDone"
+        const val KEY_CHECKLIST_HIDDEN = "checklistHidden"
         const val KEY_THEME = "themeMode"
         const val KEY_LOCK = "lockEnabled"
         const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"

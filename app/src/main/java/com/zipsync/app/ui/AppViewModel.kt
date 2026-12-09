@@ -21,6 +21,7 @@ import com.zipsync.app.model.CommitMode
 import com.zipsync.app.model.ProjectSort
 import com.zipsync.app.model.ThemeMode
 import com.zipsync.app.share.IncomingZip
+import com.zipsync.app.share.Feedback
 import com.zipsync.app.share.ShareTargets
 import com.zipsync.app.ui.importzip.ImportController
 import com.zipsync.app.ui.importzip.ImportStage
@@ -71,6 +72,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Goes up each time the connection returns, so open screens can read their data again. */
     var networkTick by mutableIntStateOf(0)
         private set
+    var feedback by mutableStateOf(store.feedback)
+        private set
+    var firstImportDone by mutableStateOf(store.firstImportDone)
+        private set
+    var checklistHidden by mutableStateOf(store.checklistHidden)
+        private set
     var keepBuilds by mutableStateOf(store.keepBuilds)
         private set
     var autoRerun by mutableStateOf(store.autoRerun)
@@ -95,7 +102,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         },
     )
     val imports = ImportController(
-        application, viewModelScope, { vault.load() }, { library.find(it) }, builds::watch,
+        application, viewModelScope, { vault.load() }, { library.find(it) },
+        { project, sha ->
+            builds.watch(project, sha)
+            if (!firstImportDone) {
+                store.firstImportDone = true
+                firstImportDone = true
+            }
+            pushed()
+        },
         { store.identity },
     )
     val incoming = IncomingController(application, viewModelScope)
@@ -104,6 +119,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         { id -> imports.session(id)?.let { it.stage !is ImportStage.Done } == true },
         { store.identity },
         HistoryStore(application),
+        ::pushed,
     )
     val lock = LockController(store)
     val backup = BackupController(application, viewModelScope, { library }, { downloadOnMobile }) { merged, mobile ->
@@ -123,6 +139,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         library.openProjects.forEach { history.refresh(it.id, silent = true) }
     }
 
+    private fun pushed() {
+        if (feedback) Feedback.pushed(getApplication())
+    }
+
+    fun chooseFeedback(on: Boolean) {
+        store.feedback = on
+        feedback = on
+        if (on) Feedback.pushed(getApplication())
+    }
+
+    fun hideChecklist() {
+        store.checklistHidden = true
+        checklistHidden = true
+    }
+
     fun chooseAutoRecheck(on: Boolean) {
         store.autoRecheck = on
         autoRecheck = on
@@ -130,6 +161,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         ShareTargets.publish(application, library)
+        // People who already use ZipSync have done the first import.
+        if (!store.firstImportDone && store.setupDone && library.projects.isNotEmpty()) {
+            store.firstImportDone = true
+            firstImportDone = true
+        }
         if (vault.hasToken() && (!store.hasIdentity || !store.tokenExpiryKnown)) checkSavedToken()
     }
 
