@@ -34,8 +34,9 @@ object BuildNotifications {
             .build()
 
     fun result(context: Context, record: BuildRecord) {
+        val firstError = record.failure?.errorLines?.firstOrNull { it.isNotBlank() }?.trim()
         val text = when {
-            record.state == BuildState.FAILED -> "Build failed"
+            record.state == BuildState.FAILED -> firstError?.let { "Build failed: $it" } ?: "Build failed"
             record.apks.isNotEmpty() -> "Ready to install"
             record.state == BuildState.PASSED -> record.note ?: "Build passed"
             else -> record.note ?: "Build watching stopped"
@@ -44,12 +45,20 @@ object BuildNotifications {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(record.projectName)
             .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
             .setContentIntent(open(context, record.projectId))
+            .apply { if (record.state == BuildState.FAILED && record.failure != null) addAction(0, "Copy error", copyError(context, record.projectId)) }
             .build()
         // Silently does nothing when notifications are not allowed.
         context.getSystemService(NotificationManager::class.java).notify(record.projectId, 2, notification)
     }
+
+    private fun copyError(context: Context, projectId: String): PendingIntent = PendingIntent.getBroadcast(
+        context, projectId.hashCode(),
+        Intent(context, CopyErrorReceiver::class.java).putExtra(IntentReader.EXTRA_PROJECT, projectId),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     private fun open(context: Context, projectId: String?): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)

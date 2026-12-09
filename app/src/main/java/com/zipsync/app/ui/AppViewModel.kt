@@ -64,6 +64,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val sortedProjects: List<com.zipsync.app.model.Project> get() = projectSort.apply(library.projects, openedAt)
     var themeMode by mutableStateOf(store.themeMode)
         private set
+    var keepBuilds by mutableStateOf(store.keepBuilds)
+        private set
     var autoRerun by mutableStateOf(store.autoRerun)
         private set
     var downloadOnMobile by mutableStateOf(store.downloadOnMobile)
@@ -162,6 +164,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun installAllowed() = getApplication<Application>().packageManager.canRequestPackageInstalls()
+
+    fun chooseKeepBuilds(count: Int) {
+        store.keepBuilds = count
+        keepBuilds = store.keepBuilds
+    }
 
     fun chooseAutoRerun(on: Boolean) {
         store.autoRerun = on

@@ -1,8 +1,8 @@
-# Testing checklist (0.19.1)
+# Testing checklist (0.20.0)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipSync-apk`.
-- [ ] The APK installs; Settings shows 0.19.1.
+- [ ] The APK installs; Settings shows 0.20.0.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token
@@ -203,3 +203,11 @@
 - [ ] History: tapping any commit offers Details; the commit screen lists its files with Added, Changed, Deleted labels and counts; tapping a file opens and closes its diff; Back returns to Active.
 - [ ] Settings > Builds and downloads has "Re-run failed builds once". With it on, a build that fails from a network problem is re-run once and the Build pop-up says so; a build with a code error fails normally and is not re-run. With it off, nothing is re-run by itself.
 - [ ] A second failure after the automatic re-run is not re-run again.
+
+## 0.20.0
+- [ ] APK card: the 3-dot menu has Share APK (a chooser opens with the APK) and Save to Downloads (a toast confirms; the file is in Downloads and installs from there).
+- [ ] Settings > Builds and downloads > Keep recent builds: choose Latest only; after the next download only one build folder remains for that project (the card list shows one APK). Choose Latest 5 and several builds stay.
+- [ ] Build banner shows "took ..." next to the date; Details > Latest build shows Build time; a build that is still running shows neither.
+- [ ] Build 3-dot menu > Open run on GitHub opens the run in the browser.
+- [ ] A failed build notification reads "Build failed: <first error line>", expands to show more, and Copy error puts the error text for Claude on the clipboard ("Error copied.").
+- [ ] COMMIT_MESSAGE.txt in this release zip is detected: the review says "Commit message detected" and fills the commit message; the file itself is never committed.

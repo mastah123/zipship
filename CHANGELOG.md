@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.20.0] - 2026-12-09
+
+### Added
+- APK cards have a 3-dot menu with Share APK and Save to Downloads.
+- Settings > Builds and downloads: Keep recent builds (latest only, 3 or 5 per project). Older builds are deleted after the next download.
+- The Build banner and Details show how long the build took, and the Build 3-dot menu has Open run on GitHub.
+- The failed-build notification shows the first error line and has a Copy error button that copies the same text as the Build pop-up.
+
 ## [0.19.1] - 2026-12-09
 
 ### Fixed

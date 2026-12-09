@@ -11,6 +11,9 @@ data class RunInfo(
     val conclusion: String?,
     val attempt: Int,
     val url: String,
+    /** When the run started and last changed, in epoch milliseconds. 0 when unknown. */
+    val startedAtMs: Long = 0,
+    val endedAtMs: Long = 0,
 )
 
 data class JobInfo(val id: Long, val name: String, val failed: Boolean, val failedStep: String?)
@@ -44,6 +47,8 @@ data class BuildRecord(
     val sizeBytes: Long = 0,
     /** True once ZipSync has re-run this build by itself, so it never does so twice. */
     val autoRetried: Boolean = false,
+    /** When ZipSync saw the build end, in epoch milliseconds. 0 while it is still going. */
+    val finishedAt: Long = 0,
 ) {
     fun sameWatch(other: BuildRecord) = sha == other.sha && startedAt == other.startedAt
 }

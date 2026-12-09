@@ -1,5 +1,6 @@
 package com.zipsync.app.ui.projects
 
+import com.zipsync.app.ui.build.tookLabel
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -79,6 +80,7 @@ fun DetailsSection(
                     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(record.startedAt))
                 }
                 DetailRow("Commit", "${record.sha.take(7)} · $date")
+                record.tookLabel()?.let { DetailRow("Build time", it) }
                 record.sizeLabel()?.let { DetailRow("Size", it) }
                 if (record.packageName != null) {
                     val version = ApkVersion(record.packageName, record.versionName, record.versionCode)

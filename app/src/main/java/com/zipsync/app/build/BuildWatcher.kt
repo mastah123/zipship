@@ -19,6 +19,7 @@ class BuildWatcher(
     private val pause: suspend (Long) -> Unit = { delay(it) },
     private val now: () -> Long = System::currentTimeMillis,
     private val autoRerun: () -> Boolean = { false },
+    private val keepBuilds: () -> Int = { ApkHistory.KEEP },
 ) {
     suspend fun watch(start: BuildRecord): BuildRecord {
         var record = start
@@ -144,7 +145,7 @@ class BuildWatcher(
             target.deleteRecursively()
             throw e
         }
-        ApkHistory.prune(home)
+        ApkHistory.prune(home, keepBuilds())
         return finish(
             record.copy(
                 state = BuildState.PASSED,
@@ -160,7 +161,7 @@ class BuildWatcher(
     private fun stop(record: BuildRecord, error: Exception) =
         finish(record.copy(state = BuildState.STOPPED, note = error.message ?: error.javaClass.simpleName))
 
-    private fun finish(record: BuildRecord) = record.also(publish)
+    private fun finish(record: BuildRecord) = record.copy(finishedAt = now()).also(publish)
 
     private companion object {
         const val INTERVAL = 10_000L

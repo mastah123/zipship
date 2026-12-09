@@ -53,6 +53,7 @@ class BuildWatchService : Service() {
             canDownload = { NetworkPolicy.canDownload(this, it) },
             publish = BuildHub::update,
             autoRerun = { AppStore(this).autoRerun },
+            keepBuilds = { AppStore(this).keepBuilds },
         )
         val job = scope.launch(Dispatchers.IO) {
             val result = watcher.watch(record)

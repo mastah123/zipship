@@ -15,6 +15,8 @@ object ActionsParser {
             conclusion = it.text("conclusion"),
             attempt = it.get("run_attempt")?.asInt ?: 1,
             url = it.text("html_url").orEmpty(),
+            startedAtMs = it.time("run_started_at"),
+            endedAtMs = it.time("updated_at"),
         )
     }
 
@@ -39,6 +41,9 @@ object ActionsParser {
 
     private fun <T> list(body: String, key: String, map: (JsonObject) -> T): List<T> =
         JsonParser.parseString(body).asJsonObject.getAsJsonArray(key).map { map(it.asJsonObject) }
+
+    private fun JsonObject.time(name: String): Long =
+        runCatching { java.time.Instant.parse(text(name)).toEpochMilli() }.getOrDefault(0L)
 
     private fun JsonObject.text(name: String): String? = get(name)?.takeUnless { it.isJsonNull }?.asString
 }

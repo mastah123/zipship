@@ -1,5 +1,16 @@
 package com.zipsync.app.ui.build
 
+import androidx.compose.material3.Icon
+import com.zipsync.app.install.ApkExport
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.foundation.layout.Box
 import com.zipsync.app.model.ByteSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,6 +58,14 @@ fun ApkCard(record: BuildRecord, path: String, installed: Boolean, busy: Boolean
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = { ApkInstaller.install(context, path) }, modifier = Modifier.weight(1f)) { Text("Install") }
                 OutlinedButton(onClick = onDelete, enabled = !busy) { ButtonLabel(Icons.Default.Delete, "Delete APK") }
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "More APK actions") }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text("Share APK") }, onClick = { menu = false; ApkExport.share(context, path) })
+                        DropdownMenuItem(text = { Text("Save to Downloads") }, onClick = { menu = false; ApkExport.saveToDownloads(context, path) })
+                    }
+                }
             }
             if (installed) InfoChip("Already installed", Icons.Default.CheckCircle)
         }

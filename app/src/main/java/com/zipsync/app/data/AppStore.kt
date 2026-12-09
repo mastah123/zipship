@@ -21,6 +21,11 @@ class AppStore(context: Context) {
         get() = prefs.getBoolean(KEY_RERUN, true)
         set(value) = prefs.edit().putBoolean(KEY_RERUN, value).apply()
 
+    /** How many downloaded builds to keep per project. */
+    var keepBuilds: Int
+        get() = prefs.getInt(KEY_KEEP, 3).coerceIn(1, 10)
+        set(value) = prefs.edit().putInt(KEY_KEEP, value.coerceIn(1, 10)).apply()
+
     var lockEnabled: Boolean
         get() = prefs.getBoolean(KEY_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCK, value).apply()
@@ -80,6 +85,7 @@ class AppStore(context: Context) {
         const val KEY_SORT = "projectSort"
         const val KEY_OPENED = "openedAt"
         const val KEY_RERUN = "autoRerun"
+        const val KEY_KEEP = "keepBuilds"
         const val KEY_THEME = "themeMode"
         const val KEY_LOCK = "lockEnabled"
         const val KEY_TOKEN_EXPIRES = "tokenExpiresAt"

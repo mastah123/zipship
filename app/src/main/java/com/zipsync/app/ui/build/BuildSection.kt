@@ -51,6 +51,7 @@ fun ColumnScope.BuildSection(model: AppViewModel, project: Project, record: Buil
             canRedownload = record?.state == BuildState.PASSED,
             canCheck = canCheck,
             canClear = !busy && record?.state?.active != true,
+            runUrl = record?.runs?.firstOrNull { it.url.isNotBlank() }?.url,
             onRedownload = { record?.let(builds::redownload) },
             onCheck = { builds.checkLatest(project) },
             onClear = { confirmClear = true },

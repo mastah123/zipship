@@ -1,5 +1,7 @@
 package com.zipsync.app.ui.build
 
+import com.zipsync.app.model.DurationText
+import com.zipsync.app.build.BuildTiming
 import com.zipsync.app.build.BuildRecord
 import com.zipsync.app.model.ByteSize
 import java.io.File
@@ -16,3 +18,6 @@ fun BuildRecord.sizeLabel(): String? {
         else -> null
     }
 }
+
+/** "took 3 min 12 s" for a finished build, or null when the time is not known. */
+fun BuildRecord.tookLabel(): String? = BuildTiming.millis(this)?.let { DurationText.format(it) }

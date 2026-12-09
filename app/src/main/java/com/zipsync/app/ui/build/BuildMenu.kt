@@ -1,5 +1,9 @@
 package com.zipsync.app.ui.build
 
+import com.zipsync.app.ui.common.ArrowUpRightThick
+import androidx.compose.ui.platform.LocalContext
+import android.net.Uri
+import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -22,11 +26,13 @@ fun BuildMenu(
     canRedownload: Boolean,
     canCheck: Boolean,
     canClear: Boolean,
+    runUrl: String?,
     onRedownload: () -> Unit,
     onCheck: () -> Unit,
     onClear: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, contentDescription = "Build actions") }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -35,6 +41,16 @@ fun BuildMenu(
                     text = { Text("Download again") },
                     leadingIcon = { Icon(Icons.Default.Refresh, null) },
                     onClick = { open = false; onRedownload() },
+                )
+            }
+            if (!runUrl.isNullOrBlank()) {
+                DropdownMenuItem(
+                    text = { Text("Open run on GitHub") },
+                    leadingIcon = { Icon(ArrowUpRightThick, null) },
+                    onClick = {
+                        open = false
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(runUrl))) }
+                    },
                 )
             }
             DropdownMenuItem(
