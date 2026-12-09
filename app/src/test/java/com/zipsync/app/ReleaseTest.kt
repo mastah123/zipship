@@ -5,7 +5,6 @@ import com.zipsync.app.git.CommitEntry
 import com.zipsync.app.git.HistoryText
 import com.zipsync.app.model.Checklist
 import com.zipsync.app.model.DiffNav
-import com.zipsync.app.model.HistoryFilter
 import com.zipsync.app.safety.FileChecks
 import com.zipsync.app.zip.ZipItem
 import org.junit.Assert.assertEquals
@@ -18,15 +17,6 @@ class ReleaseTest {
         CommitEntry("abc1234ff", "Add login screen", 0L, true, "mastah"),
         CommitEntry("def5678aa", "Fix crash on start", 0L, false, "Claude", 3, 1),
     )
-
-    @Test fun filterMatchesMessageAuthorAndId() {
-        assertEquals(2, HistoryFilter.apply(entries, "  ").size)
-        assertEquals(listOf("abc1234ff"), HistoryFilter.apply(entries, "LOGIN").map { it.id })
-        assertEquals(listOf("def5678aa"), HistoryFilter.apply(entries, "claude").map { it.id })
-        assertEquals(listOf("def5678aa"), HistoryFilter.apply(entries, "def56").map { it.id })
-        assertEquals(listOf("abc1234ff"), HistoryFilter.apply(entries, "add mastah").map { it.id })
-        assertTrue(HistoryFilter.apply(entries, "zzz").isEmpty())
-    }
 
     @Test fun historyText() {
         val text = HistoryText.format("App", entries)

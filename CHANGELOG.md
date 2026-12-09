@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.23.0] - 2026-12-09
+
+### Added
+- Branch picker: a "Current branch" bar under the commit list. Its arrow lists GitHub's branches; picking one switches the clone and shows that branch's history. Switching is refused while files are uncommitted, commits are unpushed or an import is open. Branches are never created, merged or deleted.
+
+### Changed
+- The share button for the commit list moved from the search row into the branch bar.
+
+### Removed
+- History search.
+
 ## [0.22.1] - 2026-12-09
 
 ### Fixed

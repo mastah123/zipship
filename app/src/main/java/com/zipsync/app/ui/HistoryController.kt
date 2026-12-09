@@ -11,6 +11,7 @@ import com.zipsync.app.git.CommitEntry
 import com.zipsync.app.git.ErrorText
 import com.zipsync.app.git.HistoryReader
 import com.zipsync.app.git.Publisher
+import com.zipsync.app.git.Branches
 import com.zipsync.app.git.Reverter
 import com.zipsync.app.git.SyncState
 import com.zipsync.app.git.Syncer
@@ -31,6 +32,7 @@ class HistoryController(
     private val identity: () -> GitIdentity,
     private val store: HistoryStore,
     private val onPushed: () -> Unit = {},
+    private val onBranch: (Project) -> Unit = {},
 ) {
     private val cache = mutableStateMapOf<String, List<CommitEntry>>()
 
@@ -49,6 +51,39 @@ class HistoryController(
         private set
     var step by mutableStateOf("")
         private set
+
+    /** GitHub's branches for the project whose menu was opened last; null while loading. */
+    var branches by mutableStateOf<List<String>?>(null)
+        private set
+
+    fun loadBranches(target: Project) {
+        branches = null
+        scope.launch {
+            try {
+                branches = io { Branches(token()).list(File(target.folder), target.repoUrl) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                branches = listOf(target.branch)
+                message = ErrorText.describe(e, token())
+            }
+        }
+    }
+
+    /** Moves the clone to another branch and shows that branch's history. */
+    fun switchBranch(target: Project, branch: String) = act {
+        if (branch == target.branch) return@act
+        if (importActive(target.id)) {
+            message = "Finish or cancel the current import first."
+            return@act
+        }
+        step = "Switching to $branch…"
+        io { Branches(token()).switch(File(target.folder), target.repoUrl, branch) }
+        val updated = target.copy(branch = branch)
+        onBranch(updated)
+        setEntries(target.id, read(updated))
+        message = "Switched to $branch."
+    }
 
     fun clearMessage() {
         message = null

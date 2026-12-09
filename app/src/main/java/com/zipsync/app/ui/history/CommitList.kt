@@ -12,15 +12,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.platform.LocalContext
 import com.zipsync.app.git.HistoryText
-import com.zipsync.app.model.HistoryFilter
 import com.zipsync.app.share.ExportFiles
 import com.zipsync.app.share.FileSharing
 import androidx.compose.material3.Card
@@ -70,7 +66,6 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
     val entries = history.entries(project.id)
     val listState = rememberLazyListState()
     val refreshing = history.isRefreshing(project.id)
-    var query by remember(project.id) { mutableStateOf("") }
     val context = LocalContext.current
     // Whenever the history has been updated, bring the latest commit back to the top.
     LaunchedEffect(refreshing, entries?.firstOrNull()?.id) {
@@ -90,28 +85,13 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                     text = "Commits you push from ZipSync appear here.",
                 )
             }
-            else -> SearchRow(
-                query = query,
-                onQuery = { query = it },
-                onShare = {
-                    val file = ExportFiles.write(context, "${project.name}-commits", HistoryText.format(project.name, entries))
-                    FileSharing.shareText(context, file, "Share commit list")
-                },
-            )
-        }
-        val shown = entries?.let { HistoryFilter.apply(it, query) }
-        when {
-            entries == null || entries.isEmpty() -> Unit
-            shown.isNullOrEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("No commits match.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
             else -> PullToRefreshBox(
                 isRefreshing = refreshing,
                 onRefresh = { history.refresh(project.id) },
                 modifier = Modifier.weight(1f).fillMaxSize(),
             ) {
                 LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                itemsIndexed(shown, key = { _, entry -> entry.id }) { _, entry ->
+                itemsIndexed(entries, key = { _, entry -> entry.id }) { _, entry ->
                     CommitCard(
                         entry = entry,
                         isLatest = entry.id == entries.first().id,
@@ -126,6 +106,18 @@ fun CommitList(model: AppViewModel, project: Project, host: SnackbarHostState, m
                 }
             }
         }
+        BranchBar(
+            branch = project.branch,
+            branches = history.branches,
+            enabled = !history.busy,
+            onOpen = { history.loadBranches(project) },
+            onPick = { history.switchBranch(project, it) },
+            onShare = {
+                val list = entries.orEmpty()
+                val file = ExportFiles.write(context, "${project.name}-commits", HistoryText.format(project.name, list))
+                FileSharing.shareText(context, file, "Share commit list")
+            },
+        )
     }
 
     val pending = undoing
@@ -205,26 +197,5 @@ private fun CommitCard(
             if (canCheck) DropdownMenuItem(text = { Text("Check build") }, enabled = !busy, onClick = { menu = false; onCheck() })
             if (isLatest) DropdownMenuItem(text = { Text("Undo…") }, enabled = !busy, onClick = { menu = false; onUndo() })
         }
-    }
-}
-
-/** The search field above the commit list, with a button that shares the list as a text file. */
-@Composable
-private fun SearchRow(query: String, onQuery: (String) -> Unit, onShare: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQuery,
-            modifier = Modifier.weight(1f),
-            singleLine = true,
-            placeholder = { Text("Search message, author or id") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { onQuery("") }) { Icon(Icons.Default.Close, contentDescription = "Clear search") }
-                }
-            },
-        )
-        IconButton(onClick = onShare) { Icon(Icons.Default.Share, contentDescription = "Share commit list") }
     }
 }

@@ -120,6 +120,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         { store.identity },
         HistoryStore(application),
         ::pushed,
+        { project -> update(library.save(project)) },
     )
     val lock = LockController(store)
     val backup = BackupController(application, viewModelScope, { library }, { downloadOnMobile }) { merged, mobile ->

@@ -221,8 +221,8 @@
 - [ ] Download a build and do not install it (close the Ready to install pop-up), then push another commit: when the new build starts the old APK is gone and the Build pop-up says "Replaced the skipped build ...". If you tapped Install, or chose Keep APK, the old APK stays.
 
 ## 0.22.0
-- [ ] History: type in the search field to filter by message, author or short id; "No commits match." shows for no result; clearing the field brings all back; typing does not jump the list. Undo/Push still apply only to the real latest commit.
-- [ ] The share button beside the search field opens a chooser with a text file listing the commits.
+- [ ] (Removed in 0.23.0, skip) History: type in the search field to filter by message, author or short id; "No commits match." shows for no result; clearing the field brings all back; typing does not jump the list. Undo/Push still apply only to the real latest commit.
+- [ ] The share button in the branch bar (0.23.0) opens a chooser with a text file listing the commits.
 - [ ] Settings > Builds and downloads > Vibration and sound: turning it on buzzes once. A push gives a short buzz; a finished build gives a buzz and a tone (a longer double buzz and a different tone on failure). Off: nothing.
 - [ ] Import a zip with a file over 25 MB, or a new .jar/.apk/.zip/.keystore: the review shows a warning and Commit & Push needs the tick. A jar that the repository already tracks (such as the Gradle wrapper) does not warn.
 - [ ] A new install shows "Get started" on Projects; steps tick off as you save a token, allow all files, allow installing apps, add a project and push a first zip. Hide removes it; it disappears by itself when done. An existing install with projects has no first-import step open.
@@ -231,3 +231,10 @@
 
 ## 0.22.1
 - [ ] Settings > Builds and downloads shows the Vibration and sound row with an info icon, and the app builds.
+
+## 0.23.0
+- [ ] The history has no search field; under the commit list a bar shows CURRENT BRANCH with the branch name, a share icon and a drop-down arrow.
+- [ ] Tap the arrow: "Loading branches…" then GitHub's branches with a check on the current one. Pick another: a progress bar shows "Switching to …", the history shows that branch's commits and the snackbar says "Switched to …". The branch name in the bar and in Details updates, and an import afterwards commits to that branch.
+- [ ] With uncommitted files in the clone, or commits not pushed, picking a branch shows a clear refusal and nothing changes. During an open import it says to finish the import first.
+- [ ] With no network, opening the menu shows an error and only the current branch.
+- [ ] The share icon still opens a chooser with the commit list text file.
