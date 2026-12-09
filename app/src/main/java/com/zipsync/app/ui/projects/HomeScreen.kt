@@ -75,6 +75,7 @@ fun HomeScreen(model: AppViewModel) {
                 ) { project, action ->
                     when (action) {
                         TabAction.PIN -> model.update(library.togglePin(project.id))
+                        TabAction.MUTE -> model.update(library.toggleMute(project.id))
                         TabAction.CLOSE -> model.update(library.close(project.id))
                         TabAction.EDIT -> model.show(Screen.Form(project.id))
                     }

@@ -50,6 +50,25 @@ class IncomingController(private val context: Context, private val scope: Corout
         }
     }
 
+    /** Downloads a zip from an https link, then hands it on like any received zip. */
+    fun receiveLink(link: String, onReady: (IncomingZip) -> Unit) {
+        discard()
+        loading = true
+        job = scope.launch {
+            try {
+                val zip = withContext(Dispatchers.IO) { IncomingZips.download(context, link) }
+                pending = zip
+                loading = false
+                onReady(zip)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e.message ?: "Couldn't download the zip."
+                loading = false
+            }
+        }
+    }
+
     fun taken(zip: IncomingZip) {
         if (pending == zip) pending = null
     }

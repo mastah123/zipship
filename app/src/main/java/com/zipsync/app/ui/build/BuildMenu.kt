@@ -6,6 +6,7 @@ import android.net.Uri
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
@@ -30,6 +31,7 @@ fun BuildMenu(
     onRedownload: () -> Unit,
     onCheck: () -> Unit,
     onClear: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -53,6 +55,11 @@ fun BuildMenu(
                     },
                 )
             }
+            DropdownMenuItem(
+                text = { Text("Build history") },
+                leadingIcon = { Icon(Icons.Default.Build, null) },
+                onClick = { open = false; onHistory() },
+            )
             DropdownMenuItem(
                 text = { Text("Check latest commit") },
                 leadingIcon = { Icon(Icons.Default.Refresh, null) },

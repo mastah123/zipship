@@ -11,6 +11,7 @@ data class SettingsDraft(
     val defaultMessage: String,
     val maxFiles: String,
     val maxPercent: String,
+    val messageTemplate: String = "",
 ) {
     /** Returns null when a number is invalid. */
     fun parse(): ProjectSettings? {
@@ -23,13 +24,14 @@ data class SettingsDraft(
             defaultMessage = defaultMessage.trim().ifEmpty { ProjectSettings().defaultMessage },
             maxDeletedFiles = files,
             maxDeletedPercent = percent,
+            messageTemplate = messageTemplate.trim(),
         )
     }
 
     companion object {
         fun from(s: ProjectSettings) = SettingsDraft(
             s.commitMode, s.cleanExtract, s.keepList.joinToString("\n"), s.defaultMessage,
-            s.maxDeletedFiles.toString(), s.maxDeletedPercent.toString(),
+            s.maxDeletedFiles.toString(), s.maxDeletedPercent.toString(), s.messageTemplate,
         )
     }
 }

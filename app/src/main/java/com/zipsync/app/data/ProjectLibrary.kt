@@ -30,6 +30,9 @@ data class ProjectLibrary(
         return toggled.copy(openIds = toggled.openIds.sortedBy { if (toggled.find(it)?.pinned == true) 0 else 1 })
     }
 
+    fun toggleMute(id: String): ProjectLibrary =
+        copy(projects = projects.map { if (it.id == id) it.copy(muted = !it.muted) else it })
+
     /** Moves an open tab by one place, but never across the pinned boundary. */
     fun move(id: String, offset: Int): ProjectLibrary {
         val index = openIds.indexOf(id)

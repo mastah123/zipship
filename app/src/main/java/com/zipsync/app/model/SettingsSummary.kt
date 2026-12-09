@@ -8,5 +8,5 @@ object SettingsSummary {
         "Keep list" to settings.keepList.joinToString(", ").ifBlank { "Nothing" },
         "Default message" to settings.defaultMessage,
         "Deletion limit" to "${settings.maxDeletedFiles} files or ${settings.maxDeletedPercent}%",
-    )
+    ) + if (settings.messageTemplate.isBlank()) emptyList() else listOf("Message template" to settings.messageTemplate)
 }

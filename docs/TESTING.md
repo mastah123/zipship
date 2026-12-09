@@ -238,3 +238,9 @@
 - [ ] With uncommitted files in the clone, or commits not pushed, picking a branch shows a clear refusal and nothing changes. During an open import it says to finish the import first.
 - [ ] With no network, opening the menu shows an error and only the current branch.
 - [ ] The share icon still opens a chooser with the commit list text file.
+
+## 0.24.0
+- [ ] Project settings > Message template: tap a preset chip (it fills the field) or type `[{project}] {message}`. Import a zip, type a message and commit: the pushed commit message follows the template. With an empty message the default message is wrapped. A message detected from COMMIT_MESSAGE.txt is committed exactly as written. Details shows the template line.
+- [ ] Build 3-dot menu > Build history: shows "No finished builds yet" on a fresh project. After a build passes or fails it appears with result, short id, time ago, "took ...", size and version; a failed build shows its first error line. Close and reopen the app: the list is there at once. Back returns to the project.
+- [ ] Import 3-dot menu > Import from link: a link without https:// shows "Enter a full https:// link." A public direct https link to a zip downloads and opens the normal review; a missing or private link shows a clear error. After a push the downloaded copy is removed, and the message does not complain about deleting an original.
+- [ ] Tab menu > Mute notifications (changes to Unmute): push and let a build finish with the app in the background: no notification, buzz or tone for the muted project; other projects still notify. Unmute brings them back. The mute survives a backup restore.

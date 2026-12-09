@@ -1,6 +1,7 @@
 package com.zipsync.app.build
 
 import com.zipsync.app.data.AppStore
+import com.zipsync.app.data.BuildLogStore
 import com.zipsync.app.share.Feedback
 import android.app.NotificationManager
 import android.app.Service
@@ -59,8 +60,11 @@ class BuildWatchService : Service() {
         val job = scope.launch(Dispatchers.IO) {
             val result = watcher.watch(record)
             if (BuildHub.record(projectId)?.sameWatch(result) == true) {
+                val store = AppStore(this@BuildWatchService)
+                BuildLogStore(this@BuildWatchService).record(result)
+                if (store.loadLibrary().find(projectId)?.muted == true) return@launch
                 BuildNotifications.result(this@BuildWatchService, result)
-                if (AppStore(this@BuildWatchService).feedback) {
+                if (store.feedback) {
                     Feedback.buildFinished(this@BuildWatchService, result.state != BuildState.FAILED)
                 }
             }

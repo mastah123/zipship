@@ -57,6 +57,7 @@ fun ProjectPanel(
     val done = stage is ImportStage.Done
     var mode by rememberSaveable(project.id, project.settings.commitMode) { mutableStateOf(project.settings.commitMode) }
     var preview by rememberSaveable { mutableStateOf(false) }
+    var askLink by rememberSaveable { mutableStateOf(false) }
     val sheet = model.openSheet?.takeIf { it.projectId == project.id }?.kind
     val sheetHost = remember { SnackbarHostState() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -99,6 +100,12 @@ fun ProjectPanel(
                 Text("BUILD", Modifier.padding(start = 8.dp))
             }
         }
+        if (askLink) {
+            LinkDialog(
+                onDismiss = { askLink = false },
+                onConfirm = { link -> askLink = false; model.pickLink(project.id, link, mode, preview) },
+            )
+        }
         ImportRow(
             session = session,
             reading = model.incoming.loading,
@@ -112,6 +119,7 @@ fun ProjectPanel(
             },
             onPreview = { preview = it },
             onChooseZip = { picker.launch(ZIP_TYPES) },
+            onLink = { askLink = true },
         )
         RepoRow(model, project)
         DirectoryRow(project)

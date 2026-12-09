@@ -6,7 +6,10 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.UUID
+import com.zipsync.app.model.ZipLink
 
 /** A private copy of a received zip, plus where it came from. */
 data class IncomingZip(val file: File, val name: String, val source: Uri)
@@ -22,9 +25,31 @@ object IncomingZips {
 
     fun copy(context: Context, source: Uri): IncomingZip {
         val name = displayName(context, source)
+        val input = context.contentResolver.openInputStream(source) ?: throw IOException("Couldn't open the file.")
+        return IncomingZip(write(context, input), name, source)
+    }
+
+    /** Downloads a zip from an https link into a private copy. Redirects stay on https. */
+    fun download(context: Context, link: String): IncomingZip {
+        val connection = URL(link).openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 30_000
+        connection.instanceFollowRedirects = true
+        try {
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                throw IOException("The link answered ${connection.responseCode}. Private links need to be opened in a browser.")
+            }
+            if (connection.contentLengthLong > MAX_SIZE) throw IOException("The zip is larger than 500 MB.")
+            val file = write(context, connection.inputStream)
+            return IncomingZip(file, ZipLink.fileName(link), Uri.parse(link))
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun write(context: Context, input: java.io.InputStream): File {
         val target = File(directory(context).apply { mkdirs() }, "${UUID.randomUUID()}.zip")
         try {
-            val input = context.contentResolver.openInputStream(source) ?: throw IOException("Couldn't open the file.")
             input.use { stream ->
                 target.outputStream().use { output ->
                     val buffer = ByteArray(64 * 1024)
@@ -42,11 +67,13 @@ object IncomingZips {
             target.delete()
             throw e
         }
-        return IncomingZip(target, name, source)
+        return target
     }
 
     /** Returns false when Android does not allow deleting the original. */
     fun deleteOriginal(context: Context, zip: IncomingZip): Boolean = runCatching {
+        // A downloaded zip has no original on the phone.
+        if (zip.source.scheme == "https") return@runCatching true
         if (DocumentsContract.isDocumentUri(context, zip.source)) {
             DocumentsContract.deleteDocument(context.contentResolver, zip.source)
         } else {

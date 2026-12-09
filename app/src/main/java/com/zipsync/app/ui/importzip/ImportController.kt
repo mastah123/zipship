@@ -11,6 +11,7 @@ import com.zipsync.app.git.Publisher
 import com.zipsync.app.git.SyncState
 import com.zipsync.app.git.Syncer
 import com.zipsync.app.model.CommitMode
+import com.zipsync.app.model.MessageTemplate
 import com.zipsync.app.model.Project
 import com.zipsync.app.safety.RiskCheck
 import com.zipsync.app.share.IncomingZip
@@ -69,7 +70,11 @@ class ImportController(
         if (review.warnings.isNotEmpty() && !session.acknowledged) return
         cancelCountdown(session)
         run(session, "Committing…") { target ->
-            val message = session.message.trim().ifEmpty { target.settings.defaultMessage }
+            val typed = session.message.trim()
+            val base = typed.ifEmpty { target.settings.defaultMessage }
+            // A COMMIT_MESSAGE.txt message is used exactly as written.
+            val message = if (typed.isNotEmpty() && typed == review.plan.suggestedMessage?.trim()) base else
+                MessageTemplate.apply(target.settings.messageTemplate, base, target.name, java.time.LocalDate.now().toString())
             io { PlanApplier.commit(File(target.folder), session.zip.file, review.plan, message, identity()) { step(session, it) } }
             session.committed = true
             push(session, target)

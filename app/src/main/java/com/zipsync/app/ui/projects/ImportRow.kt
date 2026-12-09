@@ -52,6 +52,7 @@ fun ImportRow(
     onMode: (CommitMode) -> Unit,
     onPreview: (Boolean) -> Unit,
     onChooseZip: () -> Unit,
+    onLink: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -119,6 +120,11 @@ fun ImportRow(
                         text = { Text("Choose another zip") },
                         enabled = enabled && !busy && !reading,
                         onClick = { menu = false; onChooseZip() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Import from link") },
+                        enabled = enabled && !busy && !reading,
+                        onClick = { menu = false; onLink() },
                     )
                 }
             }

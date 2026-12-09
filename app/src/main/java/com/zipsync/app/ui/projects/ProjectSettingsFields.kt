@@ -2,11 +2,15 @@ package com.zipsync.app.ui.projects
 
 import com.zipsync.app.ui.common.CommitMessageNote
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import com.zipsync.app.model.MessageTemplate
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -49,6 +53,25 @@ fun ProjectSettingsFields(settings: SettingsDraft, enabled: Boolean, onChange: (
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
     )
+    OutlinedTextField(
+        value = settings.messageTemplate,
+        onValueChange = { onChange(settings.copy(messageTemplate = it)) },
+        label = { Text("Message template (optional)") },
+        supportingText = { Text("Use {message}, {project} and {date}. Not applied to a COMMIT_MESSAGE.txt message.") },
+        enabled = enabled,
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        MessageTemplate.presets.drop(1).forEach { preset ->
+            FilterChip(
+                selected = settings.messageTemplate == preset,
+                onClick = { onChange(settings.copy(messageTemplate = if (settings.messageTemplate == preset) "" else preset)) },
+                label = { Text(preset) },
+                enabled = enabled,
+            )
+        }
+    }
     NumberField("Ask when deleting more than (files)", settings.maxFiles, enabled) {
         onChange(settings.copy(maxFiles = it))
     }

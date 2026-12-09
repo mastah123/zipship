@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.24.0] - 2026-12-09
+
+### Added
+- Commit message templates: a per-project "Message template" (project settings) with {message}, {project} and {date}, plus preset chips. It is applied to typed and default messages, never to a message from COMMIT_MESSAGE.txt.
+- Build history screen (Build 3-dot menu > Build history): every finished build with result, time, duration, size, version and the first error line. It is saved on the phone, so it opens instantly, and updates when a build finishes. Builds from before this version are not listed.
+- Import from link (Import 3-dot menu): download a zip from an https link into the normal review. Links must open the zip directly without sign-in.
+- Mute notifications per project (tab menu, next to Pin): no notification, sound or vibration when that project's builds finish.
+
 ## [0.23.0] - 2026-12-09
 
 ### Added

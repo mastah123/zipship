@@ -9,6 +9,8 @@ data class ProjectSettings(
     val defaultMessage: String = "Update from zip",
     val maxDeletedFiles: Int = 20,
     val maxDeletedPercent: Int = 25,
+    /** Wraps the commit message, e.g. "feat: {message}". Empty means the message is used as written. */
+    val messageTemplate: String = "",
 )
 
 data class Project(
@@ -19,4 +21,6 @@ data class Project(
     val folder: String,
     val settings: ProjectSettings = ProjectSettings(),
     val pinned: Boolean = false,
+    /** No notification, sound or vibration when this project's builds finish. */
+    val muted: Boolean = false,
 )

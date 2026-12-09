@@ -33,6 +33,7 @@ object LibraryCodec {
         addProperty("branch", p.branch)
         addProperty("folder", p.folder)
         addProperty("pinned", p.pinned)
+        addProperty("muted", p.muted)
         add("settings", encodeSettings(p.settings))
     }
 
@@ -46,6 +47,7 @@ object LibraryCodec {
             folder = field("folder"),
             settings = o.getAsJsonObject("settings")?.let(::decodeSettings) ?: ProjectSettings(),
             pinned = o.get("pinned")?.asBoolean ?: false,
+            muted = o.get("muted")?.asBoolean ?: false,
         )
     }
 
@@ -56,6 +58,7 @@ object LibraryCodec {
         addProperty("defaultMessage", s.defaultMessage)
         addProperty("maxDeletedFiles", s.maxDeletedFiles)
         addProperty("maxDeletedPercent", s.maxDeletedPercent)
+        addProperty("messageTemplate", s.messageTemplate)
     }
 
     private fun decodeSettings(o: JsonObject): ProjectSettings {
@@ -68,6 +71,7 @@ object LibraryCodec {
             defaultMessage = o.get("defaultMessage")?.asString ?: defaults.defaultMessage,
             maxDeletedFiles = (o.get("maxDeletedFiles")?.asInt ?: defaults.maxDeletedFiles).coerceAtLeast(0),
             maxDeletedPercent = (o.get("maxDeletedPercent")?.asInt ?: defaults.maxDeletedPercent).coerceIn(0, 100),
+            messageTemplate = o.get("messageTemplate")?.asString ?: defaults.messageTemplate,
         )
     }
 }

@@ -38,6 +38,7 @@ sealed interface Screen {
     data class Diff(val projectId: String, val path: String) : Screen
     data class Log(val projectId: String) : Screen
     data class Commit(val projectId: String, val commitId: String) : Screen
+    data class Builds(val projectId: String) : Screen
     data object Projects : Screen
 }
 
@@ -197,6 +198,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Home
     }
 
+    fun pickLink(projectId: String, link: String, mode: CommitMode?, dryRun: Boolean = false) {
+        incoming.receiveLink(link) { importInto(projectId, it, mode, dryRun) }
+    }
+
     fun pickZip(projectId: String, uri: Uri, mode: CommitMode?, dryRun: Boolean = false) {
         incoming.receive(uri) { importInto(projectId, it, mode, dryRun) }
     }
@@ -205,6 +210,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         history.forget(id)
         imports.dismiss(id)
         BuildHub.remove(id)
+        com.zipsync.app.data.BuildLogStore(getApplication()).delete(id)
         update(library.remove(id))
     }
 
@@ -277,7 +283,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun back() {
         if (form.busy) return
         screen = when {
-            screen is Screen.Log || screen is Screen.Commit -> Screen.Home
+            screen is Screen.Log || screen is Screen.Commit || screen is Screen.Builds -> Screen.Home
             (screen is Screen.Form || screen == Screen.Settings) && incoming.pending != null -> Screen.PickProject
             store.setupDone -> {
                 if (screen == Screen.PickProject) incoming.discard()
