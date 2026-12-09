@@ -1,8 +1,8 @@
-# Testing checklist (0.19.0)
+# Testing checklist (0.19.1)
 
 ## Build
 - [ ] The workflow passes and uploads `ZipSync-apk`.
-- [ ] The APK installs; Settings shows 0.19.0.
+- [ ] The APK installs; Settings shows 0.19.1.
 - [ ] Updating over the previous version keeps projects and the token.
 
 ## Setup and token

@@ -6,6 +6,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.zipsync.app.ui.build.InstallPrompt
 import com.zipsync.app.ui.build.LogScreen
+import com.zipsync.app.ui.history.CommitScreen
 import com.zipsync.app.ui.importzip.DiffScreen
 import com.zipsync.app.ui.importzip.PickProjectScreen
 import com.zipsync.app.ui.lock.LockScreen
