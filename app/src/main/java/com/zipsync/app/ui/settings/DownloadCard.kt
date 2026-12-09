@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
@@ -39,7 +40,7 @@ fun DownloadCard(model: AppViewModel) {
             modifier = Modifier.toggleable(model.autoRecheck, role = Role.Switch) { model.chooseAutoRecheck(it) },
         ) { Switch(checked = model.autoRecheck, onCheckedChange = null) }
         SettingRow(
-            icon = Icons.Default.Notifications,
+            icon = Icons.Default.Info,
             title = "Vibration and sound",
             text = "A short buzz when a push finishes, and a buzz with a tone when a build finishes.",
             modifier = Modifier.toggleable(model.feedback, role = Role.Switch) { model.chooseFeedback(it) },

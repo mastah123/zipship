@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
+## [0.22.1] - 2026-12-09
+
+### Fixed
+- Build error in Settings: the Vibration and sound row used an icon that is not in the bundled icon set; it now uses the Info icon.
+
 ## [0.22.0] - 2026-12-09
 
 ### Added

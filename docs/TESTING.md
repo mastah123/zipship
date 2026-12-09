@@ -228,3 +228,6 @@
 - [ ] A new install shows "Get started" on Projects; steps tick off as you save a token, allow all files, allow installing apps, add a project and push a first zip. Hide removes it; it disappears by itself when done. An existing install with projects has no first-import step open.
 - [ ] Open a diff in the import review: Wrap off gives horizontal scrolling with even colored lines; Changes only hides context lines; Next change jumps through the changes and wraps to the first.
 - [ ] Long-press the launcher icon: "Last project" opens the project used last. Sharing a zip to a project from the share sheet still works.
+
+## 0.22.1
+- [ ] Settings > Builds and downloads shows the Vibration and sound row with an info icon, and the app builds.
